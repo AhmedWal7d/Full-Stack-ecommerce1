@@ -1,0 +1,239 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-seed-products-2026",
+		"name": "Ecommerce — زرع منتجات اختبار (صور + 2 لكل تصنيف)",
+		"description": "## الاستخدام (عربي)\n1. اضبط **`baseUrl`** (مثلاً `http://localhost:8080`) ومتغيرات **`adminEmail`** / **`adminPassword`** حسب `application.properties` (`app.admin.email` / `app.admin.password`).\n2. شغّل بالترتيب: **Login admin** ← **GET categories (يملأ cat_*)** ← ثم طلبات **POST product** (أو **Run folder** على مجلد الزرع).\n3. المنتجات تستخدم **روابط صور جاهزة** من `https://picsum.photos/seed/...` (تعمل من المتصفح ومن السيرفر).\n4. يُفضّل وجود التصنيفات الافتراضية من الـ seeder: `electronics`, `kitchen`, `tvs`, `small-appliances`, `mobile` — **10 منتجات** (اثنان لكل تصنيف). إن لم يوجد slug، لن يُضبط `cat_*` — عدّل يدوياً أو أنشئ التصنيفات من الإدارة.\n5. الـ **SKU** تبدأ بـ `SEED-` لتقليل التصادم؛ إن فشل الطلب (SKU مكرر)، غيّر الـ SKU أو احذف المنتجات القديمة.\n6. مجلد **POST products** — **Pre-request** يضبط `categoryId` من `cat_*` (بعد `Login` + `GET categories`). الـ URL فيه `&_pcat=electronics` (مثلاً) **للتعيين فقط**؛ الـ API يتجاهله.\n7. لو كان عندك منتجات **بدون** إنشاء التصنيفات الافتراضية، **أعد تشغيل** السيرفر بعد آخر كود: يشغّل `ensureDefaultCategorySlugs` ويُكوّن الـ 5 slugs دائماً (إلا لو كنت حذفتهم يدوياً).\n\n---\n## Usage (EN)\n1. Set **`baseUrl`**, **`adminEmail`**, **`adminPassword`** to match your admin bootstrap.\n2. Run **Login admin**, then **GET categories** (sets `{{cat_*}}` from slugs), then all **POST** requests.\n3. **Pre-request** injects `categoryId` from `cat_*` using the `_pcat=…` query hint (server ignores that param).\n4. Image URLs are public **Picsum** links.\n5. Default seeder slugs: 5 categories × 2 products = **10** requests.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "lang", "value": "ar" },
+		{ "key": "adminToken", "value": "" },
+		{ "key": "adminEmail", "value": "admin@ecommerce.local" },
+		{ "key": "adminPassword", "value": "ChangeMe123!" },
+		{ "key": "cat_electronics", "value": "" },
+		{ "key": "cat_kitchen", "value": "" },
+		{ "key": "cat_tvs", "value": "" },
+		{ "key": "cat_small_appliances", "value": "" },
+		{ "key": "cat_mobile", "value": "" }
+	],
+	"item": [
+		{
+			"name": "1) Auth",
+			"item": [
+				{
+					"name": "POST — Login admin (يملأ adminToken)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"  const j = pm.response.json();",
+									"  if (j && j.token) pm.collectionVariables.set('adminToken', j.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+						},
+						"url": "{{baseUrl}}/api/auth/login?lang={{lang}}",
+						"description": "يستخدم `adminEmail` و `adminPassword` من متغيرات المجموعة."
+					}
+				}
+			]
+		},
+		{
+			"name": "2) Map category IDs",
+			"item": [
+				{
+					"name": "GET — categories (يضبط cat_electronics … cat_mobile)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+						"exec": [
+							"if (pm.response.code !== 200) {",
+							"  console.log('GET categories: expected 200, got ' + pm.response.code);",
+							"  return;",
+							"}",
+							"const body = pm.response.json();",
+							"const rows = Array.isArray(body) ? body : (body && (body.data || body.categories)) || [];",
+							"if (!Array.isArray(rows)) {",
+							"  console.log('GET categories: not an array', body);",
+							"  return;",
+							"}",
+							"function setVar(slug, name) {",
+							"  const c = rows.find(function (x) { return (x && x.slug) === slug; });",
+							"  if (c && c.id != null) {",
+							"    pm.collectionVariables.set(name, String(c.id));",
+							"    console.log('cat ' + slug + ' -> ' + c.id);",
+							"  } else {",
+							"    console.warn('Missing category slug: ' + slug + ' (restart the API after update so ensureDefaultCategorySlugs runs)');",
+							"  }",
+							"}",
+							"setVar('electronics', 'cat_electronics');",
+							"setVar('kitchen', 'cat_kitchen');",
+							"setVar('tvs', 'cat_tvs');",
+							"setVar('small-appliances', 'cat_small_appliances');",
+							"setVar('mobile', 'cat_mobile');"
+						],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/admin/categories?lang={{lang}}",
+						"description": "يملأ `cat_electronics` … من `slug`. إن كانت قاعدتك بلا seeder، عيّن الـ ids يدوياً في Variables."
+					}
+				}
+			]
+		},
+		{
+			"name": "3) POST products — 2 per category (Picsum images)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"var u = (pm.request.url && pm.request.url.toString) ? pm.request.url.toString() : String(pm.request.url || '');",
+							"if (pm.request.method !== 'POST' || u.indexOf('admin/products') < 0) { return; }",
+							"if (!pm.request.body || pm.request.body.mode !== 'raw' || !pm.request.body.raw) return;",
+							"var m = u.match(/[?&]_pcat=([^&]+)/);",
+							"if (!m) { throw new Error('أضف للـ URL معامل _pcat (مثلاً &_pcat=electronics) — مُعرّف مُلحق تلقائياً بكل طلب Post في المجموعة.'); }",
+							"var slug = decodeURIComponent(m[1].replace(/\\+/g, ' '));",
+							"var map = { 'electronics': 'cat_electronics', 'kitchen': 'cat_kitchen', 'tvs': 'cat_tvs', 'small-appliances': 'cat_small_appliances', 'mobile': 'cat_mobile' };",
+							"var varName = map[slug];",
+							"if (!varName) { throw new Error('قيمة _pcat غير معروفة: ' + slug); }",
+							"var raw = pm.variables.replaceIn(pm.request.body.raw);",
+							"var j;",
+							"try { j = JSON.parse(raw); } catch (e1) { throw new Error('Body JSON تالف.'); }",
+							"var idStr = pm.collectionVariables.get(varName);",
+							"var id = idStr ? parseInt(String(idStr), 10) : 0;",
+							"if (!id || id < 1) { throw new Error('شغّل Login ثم GET categories، أو أعد تشغيل السيرفر (يُنشئ slugs الافتراضية). المتغير ' + varName + ' فاضي.'); }",
+							"j.categoryId = id;",
+							"pm.request.body.update(JSON.stringify(j));"
+						]
+					}
+				}
+			],
+			"item": [
+				{
+					"name": "electronics — 1/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-EL-01\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-soundbar-120w\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-el-1/800/800\",\n  \"rating\": 4.6,\n  \"titleAr\": \"ساوندبار بلوتوث 120 وات — أسود\",\n  \"titleEn\": \"Bluetooth soundbar 120W — black\",\n  \"currentPrice\": 2499,\n  \"originalPrice\": 2999,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-17%\",\n  \"discountPercentEn\": \"-17%\",\n  \"installmentSummaryAr\": \"من 208 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 208 EGP/mo\",\n  \"promoFooterAr\": \"وصل حديثاً\",\n  \"promoFooterEn\": \"New arrival\",\n  \"categoryBadgeAr\": \"صوتيات\",\n  \"categoryBadgeEn\": \"Audio\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 100,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=electronics"
+					}
+				},
+				{
+					"name": "electronics — 2/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-EL-02\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-usb-c-hub-7in1\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-el-2/800/800\",\n  \"rating\": 4.4,\n  \"titleAr\": \"محول USB-C سبعة في واحد — رمادي\",\n  \"titleEn\": \"USB-C hub 7-in-1 — grey\",\n  \"currentPrice\": 899,\n  \"originalPrice\": 1199,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-25%\",\n  \"discountPercentEn\": \"-25%\",\n  \"installmentSummaryAr\": \"من 75 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 75 EGP/mo\",\n  \"promoFooterAr\": \"متوافق مع لابتوب\",\n  \"promoFooterEn\": \"Laptop ready\",\n  \"categoryBadgeAr\": \"كومبيوتر\",\n  \"categoryBadgeEn\": \"Computing\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 101,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=electronics"
+					}
+				},
+				{
+					"name": "kitchen — 1/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-KI-01\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-blender-glass-1-5L\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-ki-1/800/800\",\n  \"rating\": 4.5,\n  \"titleAr\": \"خلاط زجاج 1.5 لتر — فضي\",\n  \"titleEn\": \"Glass blender 1.5L — silver\",\n  \"currentPrice\": 1299,\n  \"originalPrice\": 1599,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-19%\",\n  \"discountPercentEn\": \"-19%\",\n  \"installmentSummaryAr\": \"من 108 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 108 EGP/mo\",\n  \"promoFooterAr\": \"غطاء أمان\",\n  \"promoFooterEn\": \"Safety lock lid\",\n  \"categoryBadgeAr\": \"مطبخ\",\n  \"categoryBadgeEn\": \"Kitchen\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 102,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=kitchen"
+					}
+				},
+				{
+					"name": "kitchen — 2/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-KI-02\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-kettle-1-7L\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-ki-2/800/800\",\n  \"rating\": 4.7,\n  \"titleAr\": \"غلاية ماء 1.7 لتر — ستانلس\",\n  \"titleEn\": \"Electric kettle 1.7L — stainless\",\n  \"currentPrice\": 799,\n  \"originalPrice\": 999,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-20%\",\n  \"discountPercentEn\": \"-20%\",\n  \"installmentSummaryAr\": \"من 67 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 67 EGP/mo\",\n  \"promoFooterAr\": \"إطفاء تلقائي\",\n  \"promoFooterEn\": \"Auto shut-off\",\n  \"categoryBadgeAr\": \"مطبخ\",\n  \"categoryBadgeEn\": \"Kitchen\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 103,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=kitchen"
+					}
+				},
+				{
+					"name": "tvs — 1/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-TV-01\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-tv-55-4k-smart\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-tv-1/800/800\",\n  \"rating\": 4.8,\n  \"titleAr\": \"تلفزيون 55 بوصة 4K سمارت — HDR\",\n  \"titleEn\": \"55-inch 4K smart TV — HDR\",\n  \"currentPrice\": 18999,\n  \"originalPrice\": 22499,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-16%\",\n  \"discountPercentEn\": \"-16%\",\n  \"installmentSummaryAr\": \"من 1583 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 1583 EGP/mo\",\n  \"promoFooterAr\": \"ضمان سنة\",\n  \"promoFooterEn\": \"1 year warranty\",\n  \"categoryBadgeAr\": \"شاشات\",\n  \"categoryBadgeEn\": \"Displays\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 104,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=tvs"
+					}
+				},
+				{
+					"name": "tvs — 2/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-TV-02\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-tv-43-fhd\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-tv-2/800/800\",\n  \"rating\": 4.5,\n  \"titleAr\": \"تلفزيون 43 بوصة FHD — مدمج ريسيفر\",\n  \"titleEn\": \"43-inch FHD TV — built-in receiver\",\n  \"currentPrice\": 9999,\n  \"originalPrice\": 11299,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-12%\",\n  \"discountPercentEn\": \"-12%\",\n  \"installmentSummaryAr\": \"من 833 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 833 EGP/mo\",\n  \"promoFooterAr\": \"مناسب لغرف النوم\",\n  \"promoFooterEn\": \"Great for bedrooms\",\n  \"categoryBadgeAr\": \"تلفزيونات\",\n  \"categoryBadgeEn\": \"TVs\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 105,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=tvs"
+					}
+				},
+				{
+					"name": "small-appliances — 1/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-SA-01\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-iron-2400w-ceramic\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-sa-1/800/800\",\n  \"rating\": 4.3,\n  \"titleAr\": \"مكواة بخار 2400 وات — سيراميك\",\n  \"titleEn\": \"Steam iron 2400W — ceramic sole\",\n  \"currentPrice\": 999,\n  \"originalPrice\": 1299,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-23%\",\n  \"discountPercentEn\": \"-23%\",\n  \"installmentSummaryAr\": \"من 83 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 83 EGP/mo\",\n  \"promoFooterAr\": \"رذاذ ماء\",\n  \"promoFooterEn\": \"Water spray\",\n  \"categoryBadgeAr\": \"أجهزة صغيرة\",\n  \"categoryBadgeEn\": \"Small appliances\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 106,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=small-appliances"
+					}
+				},
+				{
+					"name": "small-appliances — 2/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-SA-02\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-fan-stand-16\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-sa-2/800/800\",\n  \"rating\": 4.2,\n  \"titleAr\": \"مروحة عمود 16 بوصة — 3 سرعات\",\n  \"titleEn\": \"16-inch stand fan — 3 speeds\",\n  \"currentPrice\": 1499,\n  \"originalPrice\": 1799,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-17%\",\n  \"discountPercentEn\": \"-17%\",\n  \"installmentSummaryAr\": \"من 125 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 125 EGP/mo\",\n  \"promoFooterAr\": \"تجميع بسيط\",\n  \"promoFooterEn\": \"Easy assembly\",\n  \"categoryBadgeAr\": \"تبريد\",\n  \"categoryBadgeEn\": \"Cooling\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 107,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=small-appliances"
+					}
+				},
+				{
+					"name": "mobile — 1/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-MB-01\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-phone-5g-128gb\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-mb-1/800/800\",\n  \"rating\": 4.6,\n  \"titleAr\": \"هاتف 5G — 128 جيجا — أسود ليلي\",\n  \"titleEn\": \"5G phone — 128GB — midnight black\",\n  \"currentPrice\": 12999,\n  \"originalPrice\": 14499,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-10%\",\n  \"discountPercentEn\": \"-10%\",\n  \"installmentSummaryAr\": \"من 1083 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 1083 EGP/mo\",\n  \"promoFooterAr\": \"بطاقتين SIM\",\n  \"promoFooterEn\": \"Dual SIM\",\n  \"categoryBadgeAr\": \"موبايل\",\n  \"categoryBadgeEn\": \"Mobile\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 108,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=mobile"
+					}
+				},
+				{
+					"name": "mobile — 2/2",
+					"request": {
+						"auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": { "mode": "raw", "raw": "{\n  \"sku\": \"SEED-MB-02\",\n  \"categoryId\": 0,\n  \"productHref\": \"/products/seed-tablet-11-128\",\n  \"imageUrl\": \"https://picsum.photos/seed/raya-seed-mb-2/800/800\",\n  \"rating\": 4.5,\n  \"titleAr\": \"تابلت 11 بوصة — 128 جيجا — واي فاي\",\n  \"titleEn\": \"11-inch tablet — 128GB — Wi-Fi\",\n  \"currentPrice\": 8999,\n  \"originalPrice\": 9999,\n  \"currencyAr\": \"ج.م\",\n  \"currencyEn\": \"EGP\",\n  \"discountPercentAr\": \"-10%\",\n  \"discountPercentEn\": \"-10%\",\n  \"installmentSummaryAr\": \"من 750 ج.م/شهر\",\n  \"installmentSummaryEn\": \"From 750 EGP/mo\",\n  \"promoFooterAr\": \"قلم اختياري\",\n  \"promoFooterEn\": \"Stylus optional\",\n  \"categoryBadgeAr\": \"تابلت\",\n  \"categoryBadgeEn\": \"Tablet\",\n  \"specialBadgeAr\": null,\n  \"specialBadgeEn\": null,\n  \"featuredOnHome\": true,\n  \"homeSortOrder\": 109,\n  \"active\": true\n}" },
+						"url": "{{baseUrl}}/api/admin/products?lang={{lang}}&_pcat=mobile"
+					}
+				}
+			]
+		}
+	]
+}

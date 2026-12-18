@@ -1,0 +1,10 @@
+# انسخ هذا الملف إلى: src/main/resources/application-local.properties
+# (application-local.properties مُستثنى من Git عبر .gitignore)
+#
+# ثم شغّل الخادم بملفين للـ profile مثلاً:
+#   mvn spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=h2file,local
+#
+# أو استخدم متغيرات البيئة STRIPE_SECRET_KEY / STRIPE_PUBLISHABLE_KEY بدلاً من هذا الملف.
+
+stripe.secret-key=sk_test_REPLACE_ME
+stripe.publishable-key=pk_test_REPLACE_ME

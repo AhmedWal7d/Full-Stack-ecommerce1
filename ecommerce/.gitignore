@@ -1,0 +1,38 @@
+HELP.md
+# أسرار محلية (Stripe وغيره) — انسخ من application-local.properties.example
+**/application-local.properties
+target/
+data/
+# نسخة مكررة قديمة في جذر المشروع فقط (لا يطابق com/ecommerce في الكود)
+/ecommerce/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
