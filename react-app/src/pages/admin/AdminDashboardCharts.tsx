@@ -12,7 +12,7 @@ import {
 } from 'chart.js'
 import { Bar, Doughnut } from 'react-chartjs-2'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faChartPie, faChartSimple } from '@fortawesome/free-solid-svg-icons'
+import { faBox, faChartPie, faChartSimple, faEnvelope, faFolderOpen } from '@fortawesome/free-solid-svg-icons'
 import type { Lang } from '../../types/home'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend)
@@ -188,39 +188,63 @@ export function AdminDashboardCharts({
 
   return (
     <div className="mb-4">
-      <div className="row g-3 mb-4">
-        <div className="col-6 col-lg-3">
-          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100">
-            <div className="card-body py-3">
-              <div className="text-secondary small">{t.kpiProducts}</div>
-              <div className="h4 mb-0 fw-semibold text-primary-emphasis">{kpis.products}</div>
-            </div>
+      <div className="admin-kpis">
+        <article className="admin-kpi">
+          <span className="admin-kpi__icon">
+            <FontAwesomeIcon icon={faBox} />
+          </span>
+          <div>
+            <p className="admin-kpi__label">{t.kpiProducts}</p>
+            <p className="admin-kpi__value">{kpis.products.toLocaleString(rtl ? 'ar-EG' : 'en-US')}</p>
+            <p className="admin-kpi__sub">
+              {lang === 'ar'
+                ? `${kpis.categories} تصنيف · ${kpis.categoryTiles} بطاقة تصنيف`
+                : `${kpis.categories} categories · ${kpis.categoryTiles} tiles`}
+            </p>
           </div>
-        </div>
-        <div className="col-6 col-lg-3">
-          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100">
-            <div className="card-body py-3">
-              <div className="text-secondary small">{t.kpiCategories}</div>
-              <div className="h4 mb-0 fw-semibold text-primary-emphasis">{kpis.categories}</div>
-            </div>
+        </article>
+        <article className="admin-kpi">
+          <span className="admin-kpi__icon admin-kpi__icon--amber">
+            <FontAwesomeIcon icon={faFolderOpen} />
+          </span>
+          <div>
+            <p className="admin-kpi__label">{t.kpiCategories}</p>
+            <p className="admin-kpi__value">{kpis.categories.toLocaleString(rtl ? 'ar-EG' : 'en-US')}</p>
+            <p className="admin-kpi__sub">
+              {lang === 'ar' ? `${kpis.mainSlides} شريحة رئيسية` : `${kpis.mainSlides} hero slides`}
+            </p>
           </div>
-        </div>
-        <div className="col-6 col-lg-3">
-          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100">
-            <div className="card-body py-3">
-              <div className="text-secondary small">{t.kpiContactInbox}</div>
-              <div className="h4 mb-0 fw-semibold text-primary-emphasis">{kpis.contactMessages}</div>
-            </div>
+        </article>
+        <article className="admin-kpi">
+          <span className="admin-kpi__icon admin-kpi__icon--teal">
+            <FontAwesomeIcon icon={faEnvelope} />
+          </span>
+          <div>
+            <p className="admin-kpi__label">{t.kpiContactInbox}</p>
+            <p className="admin-kpi__value">{kpis.contactMessages.toLocaleString(rtl ? 'ar-EG' : 'en-US')}</p>
+            <p className="admin-kpi__sub">
+              {lang === 'ar' ? `${kpis.midBanners} بانر وسط الصفحة` : `${kpis.midBanners} mid banners`}
+            </p>
           </div>
-        </div>
-        <div className="col-6 col-lg-3">
-          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100">
-            <div className="card-body py-3">
-              <div className="text-secondary small">{t.kpiUnread}</div>
-              <div className="h4 mb-0 fw-semibold text-primary-emphasis">{kpis.contactUnread}</div>
-            </div>
+        </article>
+        <article className="admin-kpi">
+          <span className={`admin-kpi__icon ${kpis.contactUnread > 0 ? 'admin-kpi__icon--red' : 'admin-kpi__icon--green'}`}>
+            <FontAwesomeIcon icon={faEnvelope} />
+          </span>
+          <div>
+            <p className="admin-kpi__label">{t.kpiUnread}</p>
+            <p className="admin-kpi__value">{kpis.contactUnread.toLocaleString(rtl ? 'ar-EG' : 'en-US')}</p>
+            <p className="admin-kpi__sub">
+              {kpis.contactUnread > 0
+                ? lang === 'ar'
+                  ? 'محتاجة رد'
+                  : 'needs a reply'
+                : lang === 'ar'
+                  ? 'كل الرسائل مقروءة'
+                  : 'all caught up'}
+            </p>
           </div>
-        </div>
+        </article>
       </div>
 
       <div className="row g-3 align-items-stretch">

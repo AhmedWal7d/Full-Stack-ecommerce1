@@ -7,6 +7,7 @@ import 'primeicons/primeicons.css'
 import './index.css'
 import App from './App.tsx'
 import './storefront.css'
+import './admin.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

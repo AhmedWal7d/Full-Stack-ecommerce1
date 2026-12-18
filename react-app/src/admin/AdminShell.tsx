@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
   faBox,
   faCircleInfo,
@@ -17,6 +18,7 @@ import { useLang } from '../context/LangContext'
 import { pathWithLang } from '../routing/langLink'
 import { msg } from '../i18n/translations'
 import { AdminLangToggle } from './AdminLangToggle'
+import { LogoMark } from '../components/brand/Logo'
 
 export function AdminShell() {
   const { lang } = useLang()
@@ -29,122 +31,78 @@ export function AdminShell() {
     navigate(pathWithLang('/admin/login', lang), { replace: true })
   }
 
+  const items: { to: string; label: string; icon: IconDefinition; end?: boolean }[] = [
+    { to: '/admin', label: t.navOverview, icon: faHouse, end: true },
+    { to: '/admin/products', label: t.navProducts, icon: faBox },
+    { to: '/admin/categories', label: t.navCategories, icon: faFolderOpen },
+    { to: '/admin/main-slides', label: t.navMainSlides, icon: faPanorama },
+    { to: '/admin/category-tiles', label: t.navCategoryTiles, icon: faGrip },
+    { to: '/admin/mid-banners', label: t.navMidBanners, icon: faImage },
+    { to: '/admin/site-about', label: t.navSiteAbout, icon: faCircleInfo },
+    { to: '/admin/contact-messages', label: t.navContactInbox, icon: faEnvelope },
+  ]
+
+  const initial = (profile?.email ?? 'A').slice(0, 1).toUpperCase()
+
   return (
-    <div className="admin-page min-vh-100 d-flex flex-column">
-      <header className="admin-header border-bottom border-secondary border-opacity-25">
-        <div className="container-fluid px-3 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div className="d-flex align-items-center gap-3">
-            <Link to={pathWithLang('/admin', lang)} className="text-white text-decoration-none fw-semibold fs-5">
-              {t.brand}
-            </Link>
-            <span className="text-white-50 small d-none d-sm-inline">
-              {profile?.email}
+    <div className="admin-page">
+      <header className="admin-topbar">
+        <div className="admin-topbar__inner">
+          <Link to={pathWithLang('/admin', lang)} className="admin-brand">
+            <span className="admin-brand__mark">
+              <LogoMark size={40} />
             </span>
-          </div>
-          <div className="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <span className="admin-brand__text">
+              <strong>دكان</strong>
+              <small>{lang === 'ar' ? 'لوحة التحكم' : 'Control panel'}</small>
+            </span>
+          </Link>
+
+          <div className="admin-topbar__actions">
             <AdminLangToggle />
-            <Link
-              to={pathWithLang('/', lang)}
-              className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-2"
-            >
+            <Link to={pathWithLang('/', lang)} className="admin-btn admin-btn--ghost">
               <FontAwesomeIcon icon={faStore} className="fa-fw" />
-              <span>{t.backToStore}</span>
+              <span className="d-none d-sm-inline">{t.backToStore}</span>
             </Link>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-2"
-              onClick={onLogout}
-            >
-              <FontAwesomeIcon icon={faRightFromBracket} className="fa-fw" />
-              <span>{t.logout}</span>
+            <span className="admin-user" title={profile?.email ?? ''}>
+              {initial}
+            </span>
+            <button type="button" className="admin-icon-btn" onClick={onLogout} aria-label={t.logout}>
+              <FontAwesomeIcon icon={faRightFromBracket} />
             </button>
           </div>
         </div>
       </header>
-      <main className="flex-grow-1 container-fluid py-4">
-        <div className="row g-4">
-          <aside className="col-12 col-lg-2">
-            <nav className="list-group admin-sidebar" aria-label={t.navAria}>
+
+      <div className="admin-body">
+        <aside className="admin-side">
+          <nav className="admin-nav" aria-label={t.navAria}>
+            {items.map((it) => (
               <NavLink
-                end
-                to={pathWithLang('/admin', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
+                key={it.to}
+                to={pathWithLang(it.to, lang)}
+                end={it.end}
+                className={({ isActive }) => `admin-nav__link ${isActive ? 'is-active' : ''}`}
               >
-                <FontAwesomeIcon icon={faHouse} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navOverview}</span>
+                <FontAwesomeIcon icon={it.icon} className="admin-nav__ico" aria-hidden />
+                <span>{it.label}</span>
               </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/main-slides', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faPanorama} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navMainSlides}</span>
-              </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/category-tiles', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faGrip} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navCategoryTiles}</span>
-              </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/mid-banners', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faImage} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navMidBanners}</span>
-              </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/categories', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faFolderOpen} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navCategories}</span>
-              </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/products', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faBox} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navProducts}</span>
-              </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/site-about', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faCircleInfo} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navSiteAbout}</span>
-              </NavLink>
-              <NavLink
-                to={pathWithLang('/admin/contact-messages', lang)}
-                className={({ isActive }) =>
-                  `list-group-item list-group-item-action border-0 d-flex align-items-center gap-2${isActive ? ' active' : ''}`
-                }
-              >
-                <FontAwesomeIcon icon={faEnvelope} className="fa-fw admin-nav-ico" aria-hidden />
-                <span>{t.navContactInbox}</span>
-              </NavLink>
-            </nav>
-          </aside>
-          <div className="col-12 col-lg-10">
-            <Outlet />
+            ))}
+          </nav>
+
+          <div className="admin-side__foot">
+            <p className="admin-side__email">{profile?.email}</p>
+            <button type="button" className="admin-side__logout" onClick={onLogout}>
+              <FontAwesomeIcon icon={faRightFromBracket} className="fa-fw" />
+              {t.logout}
+            </button>
           </div>
-        </div>
-      </main>
+        </aside>
+
+        <main className="admin-main">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

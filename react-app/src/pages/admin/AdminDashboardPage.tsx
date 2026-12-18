@@ -147,9 +147,9 @@ export function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="h4 text-white fw-semibold mb-2">{t.dashboardTitle}</h1>
-      <p className="text-white-50 small mb-2">{t.dashboardIntro}</p>
-      <p className="text-white-50 small mb-4">{t.dashboardAnalyticsHint}</p>
+      <h1 className="admin-page-title">{t.dashboardTitle}</h1>
+      <p className="admin-page-sub">{t.dashboardIntro}</p>
+      <p className="admin-page-sub">{t.dashboardAnalyticsHint}</p>
 
       {statsError ? (
         <div className="alert alert-danger border-0 shadow-sm mb-4" role="alert">
@@ -158,7 +158,7 @@ export function AdminDashboardPage() {
       ) : null}
 
       {statsLoading ? (
-        <div className="text-white-50 small mb-4 py-3">{t.dashboardStatsLoading}</div>
+        <div className="admin-page-sub py-3">{t.dashboardStatsLoading}</div>
       ) : token ? (
         <AdminDashboardCharts
           lang={lang}

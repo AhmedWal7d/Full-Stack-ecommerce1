@@ -50,17 +50,17 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="admin-page min-vh-100 d-flex align-items-center justify-content-center p-3">
-      <div className="card shadow border-0 admin-login-card w-100" style={{ maxWidth: '420px' }}>
+    <div className="admin-login-page">
+      <div className="card admin-login-card w-100">
         <div className="card-body p-4 p-md-5">
           <div className="d-flex justify-content-end mb-3">
             <AdminLangToggle />
           </div>
-          <h1 className="h4 fw-bold text-white mb-1">{t.loginTitle}</h1>
-          <p className="small text-white-50 mb-4">{t.loginSubtitle}</p>
+          <h1 className="h4 fw-bold mb-1" style={{ color: 'var(--dk-ink)' }}>{t.loginTitle}</h1>
+          <p className="small text-secondary mb-4">{t.loginSubtitle}</p>
           <form onSubmit={onSubmit}>
             <div className="mb-3">
-              <label className="form-label text-white-50 small" htmlFor="adm-email">
+              <label className="form-label small" htmlFor="adm-email">
                 {t.email}
               </label>
               <input
@@ -74,7 +74,7 @@ export function AdminLoginPage() {
               />
             </div>
             <div className="mb-4">
-              <label className="form-label text-white-50 small" htmlFor="adm-pw">
+              <label className="form-label small" htmlFor="adm-pw">
                 {t.password}
               </label>
               <input
@@ -87,12 +87,12 @@ export function AdminLoginPage() {
                 required
               />
             </div>
-            <button type="submit" className="btn btn-warning w-100 fw-semibold text-dark py-2" disabled={busy}>
+            <button type="submit" className="btn btn-primary w-100 fw-semibold py-2" disabled={busy}>
               {busy ? t.loading : t.submit}
             </button>
           </form>
           <div className="text-center mt-3">
-            <Link to={pathWithLang('/', lang)} className="small text-white-50">
+            <Link to={pathWithLang('/', lang)} className="small text-secondary">
               {t.backToStore}
             </Link>
           </div>
