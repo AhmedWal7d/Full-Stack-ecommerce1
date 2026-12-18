@@ -18,6 +18,10 @@ public class HomeCategoryTile {
 	@Column(name = "ID")
 	private Long id;
 
+	/** رابط التصنيف في المتجر (مثل {@code kitchen}) — بدونها يقع الرابط على تصنيف غير موجود. */
+	@Column(name = "SLUG", length = 120)
+	private String slug;
+
 	@Column(name = "IMAGE_URL", nullable = false, length = 1024)
 	private String imageUrl;
 
@@ -35,6 +39,14 @@ public class HomeCategoryTile {
 
 	public Long getId() {
 		return id;
+	}
+
+	public String getSlug() {
+		return slug;
+	}
+
+	public void setSlug(String slug) {
+		this.slug = slug;
 	}
 
 	public String getImageUrl() {

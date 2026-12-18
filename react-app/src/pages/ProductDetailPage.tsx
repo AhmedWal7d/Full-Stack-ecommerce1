@@ -86,9 +86,9 @@ export function ProductDetailPage() {
   useEffect(() => {
     if (!product) return
     const t = localized(product.titleAr, product.titleEn, lang)
-    document.title = `${t} — RAYA`
+    document.title = `${t} — دكان`
     return () => {
-      document.title = 'RAYA'
+      document.title = 'دكان'
     }
   }, [product, lang])
 

@@ -1,6 +1,9 @@
 package com.ecommerce.ecommerce.config;
 
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -8,6 +11,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.io.ClassPathResource;
 
 import com.ecommerce.ecommerce.catalog.Category;
 import com.ecommerce.ecommerce.catalog.CategoryRepository;
@@ -19,314 +23,175 @@ import com.ecommerce.ecommerce.home.entity.MidBanner;
 import com.ecommerce.ecommerce.home.repository.HomeCategoryTileRepository;
 import com.ecommerce.ecommerce.home.repository.HomeMainSlideRepository;
 import com.ecommerce.ecommerce.home.repository.MidBannerRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
+/**
+ * Seeds the whole demo storefront (categories, products, slides, category tiles
+ * and mid banners) from {@code classpath:seed/catalog.json}.
+ *
+ * <p>The H2 file database is recreated on every Railway redeploy, so the demo
+ * data has to live in the repository rather than in manual admin edits.
+ */
 @Configuration
 public class HomeCatalogSeeder {
 
 	private static final Logger log = LoggerFactory.getLogger(HomeCatalogSeeder.class);
+	private static final String SEED = "seed/catalog.json";
 
-	/**
-	 * Ensures the five default category slugs exist on every startup.
-	 * (Previously these were only created when the product table was empty, so a DB
-	 * with products but no/legacy categories would break admin flows and Postman seeds.)
-	 */
+	/** Ensures the catalog categories exist even when products were seeded elsewhere. */
 	@Bean
 	@Order(19)
-	ApplicationRunner ensureDefaultCategorySlugs(CategoryRepository categories) {
+	ApplicationRunner ensureCatalogCategories(CategoryRepository categories, ObjectMapper mapper) {
 		return args -> {
-			ensureCategory(categories, "electronics", "إلكترونيات", "Electronics", 1);
-			ensureCategory(categories, "kitchen", "أجهزة المطبخ", "Kitchen appliances", 2);
-			ensureCategory(categories, "tvs", "تلفزيونات", "TVs", 3);
-			ensureCategory(categories, "small-appliances", "أجهزة صغيرة", "Small appliances", 4);
-			ensureCategory(categories, "mobile", "موبايل وتابلت", "Mobile & tablets", 5);
-		};
-	}
-
-	/**
-	 * One-time style fix: older DBs still had Picsum for the demo itel T11 — replace with a real earbud stock photo.
-	 */
-	@Bean
-	@Order(22)
-	ApplicationRunner refreshItelT11EarbudsImageIfOldPicsum(ProductRepository products) {
-		return args -> products.findBySku("SKU-ITEL-T11").ifPresent(p -> {
-			String u = p.getImageUrl();
-			if (u != null && u.contains("picsum.photos/seed/chosen-earbuds")) {
-				p.setImageUrl(RayaStyleRetailDemoImages.P_EARBUDS_DEMO);
-				products.save(p);
-				log.info("Updated image URL for SKU-ITEL-T11 (replaced old Picsum seed).");
+			JsonNode root = readSeed(mapper);
+			if (root == null) {
+				return;
 			}
-		});
+			for (JsonNode c : root.path("categories")) {
+				ensureCategory(categories, c.path("slug").asText(), c.path("titleAr").asText(),
+						c.path("titleEn").asText(), c.path("sortOrder").asInt(0));
+			}
+		};
 	}
 
 	@Bean
 	@Order(20)
-	ApplicationRunner seedHomeCatalogIfEmpty(
+	ApplicationRunner seedDemoCatalogIfEmpty(
 			HomeMainSlideRepository slides,
 			HomeCategoryTileRepository tiles,
 			MidBannerRepository mids,
 			CategoryRepository categories,
-			ProductRepository products) {
+			ProductRepository products,
+			ObjectMapper mapper) {
 		return args -> {
 			if (products.count() > 0) {
 				return;
 			}
-			log.info("Seeding demo home catalog (DB was empty)");
+			JsonNode root = readSeed(mapper);
+			if (root == null) {
+				return;
+			}
+			log.info("Seeding demo catalog from {}", SEED);
 
-			Category catElectronics = requireCategoryBySlug(categories, "electronics");
-			Category catKitchen = requireCategoryBySlug(categories, "kitchen");
-			Category catTv = requireCategoryBySlug(categories, "tvs");
-			Category catSmall = requireCategoryBySlug(categories, "small-appliances");
-			Category catMobile = requireCategoryBySlug(categories, "mobile");
+			Map<String, Category> bySlug = new HashMap<>();
+			for (JsonNode c : root.path("categories")) {
+				Category cat = ensureCategory(categories, c.path("slug").asText(), c.path("titleAr").asText(),
+						c.path("titleEn").asText(), c.path("sortOrder").asInt(0));
+				bySlug.put(cat.getSlug(), cat);
+			}
 
-			slides.save(slide(1, "https://picsum.photos/seed/hero1/1600/700",
-					"تقسيط بدون فوائد", "Interest-free installments",
-					"اشترِ الآن وادفع على أقساط مريحة.", "Buy now and pay in comfortable installments.",
-					"اشتري الآن", "Shop now", "/offers/installments"));
-			slides.save(slide(2, "https://picsum.photos/seed/hero2/1600/700",
-					"عروض الصيف", "Summer offers",
-					"خصومات على الأجهزة المنزلية والمطبخ.", "Discounts on home and kitchen appliances.",
-					"تسوق العروض", "Shop offers", "/offers/summer"));
-			slides.save(slide(3, "https://picsum.photos/seed/hero3/1600/700",
-					"إلكترونيات", "Electronics",
-					"أحدث الأجهزة والشاشات مع ضمان معتمد.", "Latest devices and screens with warranty.",
-					"اكتشف المزيد", "Discover more", "/category/electronics"));
-			slides.save(slide(4, "https://picsum.photos/seed/hero4/1600/700",
-					"مطبخك أذكى", "Smarter kitchen",
-					"أدوات مطبخ حديثة توفر الوقت والجهد.", "Modern kitchen tools that save time.",
-					"عرض المنتجات", "View products", "/category/kitchen"));
-			slides.save(slide(5, "https://picsum.photos/seed/hero5/1600/700",
-					"شحن سريع", "Fast delivery",
-					"توصيل لباب المنزل خلال أيام عمل قليلة.", "Delivery to your door in a few working days.",
-					"ابدأ الطلب", "Start order", "/shipping"));
+			int productCount = 0;
+			for (JsonNode n : root.path("products")) {
+				Category cat = bySlug.get(n.path("categorySlug").asText());
+				if (cat == null) {
+					continue;
+				}
+				Product p = new Product();
+				p.setCategory(cat);
+				p.setSku(n.path("sku").asText());
+				p.setProductHref(n.path("productHref").asText());
+				p.setImageUrl(n.path("imageUrl").asText());
+				p.setRating(n.path("rating").asDouble(4.5));
+				p.setTitleAr(n.path("titleAr").asText());
+				p.setTitleEn(n.path("titleEn").asText());
+				p.setCurrentPrice(new BigDecimal(n.path("currentPrice").asText("0")));
+				p.setOriginalPrice(new BigDecimal(n.path("originalPrice").asText("0")));
+				p.setDiscountPercentAr(text(n, "discountAr"));
+				p.setDiscountPercentEn(text(n, "discountEn"));
+				p.setInstallmentSummaryAr(text(n, "installmentSummaryAr"));
+				p.setInstallmentSummaryEn(text(n, "installmentSummaryEn"));
+				p.setPromoFooterAr(text(n, "promoFooterAr"));
+				p.setPromoFooterEn(text(n, "promoFooterEn"));
+				p.setCategoryBadgeAr(text(n, "categoryBadgeAr"));
+				p.setCategoryBadgeEn(text(n, "categoryBadgeEn"));
+				p.setSpecialBadgeAr(text(n, "specialBadgeAr"));
+				p.setSpecialBadgeEn(text(n, "specialBadgeEn"));
+				p.setFeaturedOnHome(n.path("featured").asInt(0) == 1);
+				p.setHomeSortOrder(n.path("homeSortOrder").asInt(0));
+				p.setActive(true);
+				products.save(p);
+				productCount++;
+			}
 
-			tiles.save(tile(1, "https://picsum.photos/seed/cat-ps/400/400", "إلكترونيات", "Electronics"));
-			tiles.save(tile(2, "https://picsum.photos/seed/cat-pc/400/400", "كمبيوتر", "Computers"));
-			tiles.save(tile(3, "https://picsum.photos/seed/cat-kitchen/400/400", "أجهزة المطبخ", "Kitchen appliances"));
-			tiles.save(tile(4, "https://picsum.photos/seed/cat-small/400/400", "أجهزة صغيرة", "Small appliances"));
-			tiles.save(tile(5, "https://picsum.photos/seed/cat-large/400/400", "أجهزة كبيرة", "Large appliances"));
-			tiles.save(tile(6, "https://picsum.photos/seed/cat-tv/400/400", "تلفزيونات", "TVs"));
-			tiles.save(tile(7, "https://picsum.photos/seed/cat-phone/400/400", "موبايل وتابلت", "Mobile & tablets"));
-			tiles.save(tile(8, "https://picsum.photos/seed/cat-offer/400/400", "عروض الصيف", "Summer offers"));
-			tiles.save(tile(9, "https://picsum.photos/seed/cat-beauty/400/400", "صحة وجمال", "Health & beauty"));
+			int slideCount = 0;
+			for (JsonNode n : root.path("slides")) {
+				HomeMainSlide s = new HomeMainSlide();
+				s.setImageUrl(n.path("imageUrl").asText());
+				s.setTitleAr(n.path("titleAr").asText());
+				s.setTitleEn(n.path("titleEn").asText());
+				s.setSubtitleAr(n.path("subtitleAr").asText());
+				s.setSubtitleEn(n.path("subtitleEn").asText());
+				s.setCtaLabelAr(n.path("ctaLabelAr").asText());
+				s.setCtaLabelEn(n.path("ctaLabelEn").asText());
+				s.setCtaHref(n.path("ctaHref").asText());
+				s.setSortOrder(n.path("sortOrder").asInt(0));
+				s.setActive(true);
+				slides.save(s);
+				slideCount++;
+			}
 
-			mids.save(mid(0, "https://picsum.photos/seed/mid1/900/320", "عرض اليوم", "Deal of the day", "/promos/today"));
-			mids.save(mid(1, "https://picsum.photos/seed/mid2/900/320", "تقسيط 0%", "0% installments", "/installments"));
+			int tileCount = 0;
+			for (JsonNode n : root.path("tiles")) {
+				HomeCategoryTile t = new HomeCategoryTile();
+				t.setSlug(n.path("slug").asText());
+				t.setImageUrl(n.path("imageUrl").asText());
+				t.setTitleAr(n.path("titleAr").asText());
+				t.setTitleEn(n.path("titleEn").asText());
+				t.setSortOrder(n.path("sortOrder").asInt(0));
+				t.setActive(true);
+				tiles.save(t);
+				tileCount++;
+			}
 
-			products.save(p(
-					catMobile,
-					"SKU-ITEL-T11",
-					"/products/itel-t11-earbuds",
-					RayaStyleRetailDemoImages.P_EARBUDS_DEMO,
-					5.0,
-					"سماعة أذن آيتل T11 إيربودز — بطارية حتى 40 ساعة، أسود",
-					"itel T11 True Wireless Earbuds — up to 40h battery, black",
-					new BigDecimal("777"),
-					new BigDecimal("1036"),
-					"خصم 25٪",
-					"-25%",
-					"من 65 ج.م/شهر من خلال تقسيط",
-					"From 65 EGP/month with installment plans",
-					"0% مقدم، 0% فوائد",
-					"0% down payment, 0% interest",
-					"منتجات راية",
-					"Raya products",
-					null,
-					null,
-					1));
-			products.save(p(
-					catKitchen,
-					"SKU-TORNADO-MW",
-					"/products/tornado-microwave-25l",
-					"https://picsum.photos/seed/chosen-mw/600/600",
-					4.8,
-					"ميكروويف تورنادو سولو 25 لتر — 900 وات، فضي",
-					"Tornado Solo microwave 25L — 900W, silver",
-					new BigDecimal("3299"),
-					new BigDecimal("3899"),
-					"خصم 15٪",
-					"-15%",
-					"من 275 ج.م/شهر من خلال تقسيط",
-					"From 275 EGP/month with installment plans",
-					"0% مقدم، 0% فوائد",
-					"0% down payment, 0% interest",
-					"منتجات راية",
-					"Raya products",
-					null,
-					null,
-					2));
-			products.save(p(
-					catTv,
-					"SKU-SAM-TV43",
-					"/products/samsung-tv-43-uhd",
-					"https://picsum.photos/seed/chosen-tv/600/600",
-					4.9,
-					"تلفزيون سامسونج سمارت 43 بوصة LED — 4K UHD",
-					"Samsung 43\" Smart LED TV — 4K UHD",
-					new BigDecimal("12499"),
-					new BigDecimal("13999"),
-					"خصم 11٪",
-					"-11%",
-					"من 1041 ج.م/شهر من خلال تقسيط",
-					"From 1,041 EGP/month with installment plans",
-					"0% مقدم، 0% فوائد",
-					"0% down payment, 0% interest",
-					"منتجات راية",
-					"Raya products",
-					null,
-					null,
-					3));
-			products.save(p(
-					catSmall,
-					"SKU-TORQ-VAC",
-					"/products/torq-vacuum-2000w",
-					"https://picsum.photos/seed/chosen-vac/600/600",
-					4.7,
-					"مكنسة كهربائية تورك 2000 وات — أحمر وأسود",
-					"Torq vacuum cleaner 2000W — red and black",
-					new BigDecimal("1899"),
-					new BigDecimal("2299"),
-					"خصم 17٪",
-					"-17%",
-					"من 158 ج.م/شهر من خلال تقسيط",
-					"From 158 EGP/month with installment plans",
-					"0% مقدم، 0% فوائد",
-					"0% down payment, 0% interest",
-					"منتجات راية",
-					"Raya products",
-					null,
-					null,
-					4));
-			products.save(p(
-					catElectronics,
-					"SKU-KEN-IRON",
-					"/products/kenwood-steam-iron-2000w",
-					"https://picsum.photos/seed/chosen-iron/600/600",
-					5.0,
-					"مكواة بخار كينوود 2000 وات — بنفسجي",
-					"Kenwood steam iron 2000W — purple",
-					new BigDecimal("899"),
-					new BigDecimal("1199"),
-					"خصم 25٪",
-					"-25%",
-					"من 75 ج.م/شهر من خلال تقسيط",
-					"From 75 EGP/month with installment plans",
-					"0% مقدم، 0% فوائد",
-					"0% down payment, 0% interest",
-					"منتجات راية",
-					"Raya products",
-					"الأكثر مبيعاً",
-					"Best seller",
-					5));
+			int bannerCount = 0;
+			for (JsonNode n : root.path("banners")) {
+				MidBanner b = new MidBanner();
+				b.setImageUrl(n.path("imageUrl").asText());
+				b.setTitleAr(n.path("titleAr").asText());
+				b.setTitleEn(n.path("titleEn").asText());
+				b.setLinkHref(n.path("linkHref").asText());
+				b.setSortOrder(n.path("sortOrder").asInt(0));
+				b.setActive(true);
+				mids.save(b);
+				bannerCount++;
+			}
+
+			log.info("Demo catalog seeded: {} categories, {} products, {} slides, {} tiles, {} banners",
+					bySlug.size(), productCount, slideCount, tileCount, bannerCount);
 		};
 	}
 
-	private static Category ensureCategory(CategoryRepository repo, String slug, String ar, String en, int sort) {
-		return repo.findBySlug(slug).orElseGet(() -> {
+	private static String text(JsonNode n, String field) {
+		JsonNode v = n.path(field);
+		return v.isMissingNode() || v.isNull() ? "" : v.asText();
+	}
+
+	private static JsonNode readSeed(ObjectMapper mapper) {
+		try (InputStream in = new ClassPathResource(SEED).getInputStream()) {
+			return mapper.readTree(in);
+		} catch (Exception e) {
+			log.warn("Could not read {}: {}", SEED, e.getMessage());
+			return null;
+		}
+	}
+
+	private static Category ensureCategory(CategoryRepository categories, String slug, String titleAr, String titleEn,
+			int sortOrder) {
+		return categories.findBySlug(slug).map(existing -> {
+			existing.setTitleAr(titleAr);
+			existing.setTitleEn(titleEn);
+			existing.setSortOrder(sortOrder);
+			existing.setActive(true);
+			return categories.save(existing);
+		}).orElseGet(() -> {
 			Category c = new Category();
 			c.setSlug(slug);
-			c.setTitleAr(ar);
-			c.setTitleEn(en);
-			c.setSortOrder(sort);
+			c.setTitleAr(titleAr);
+			c.setTitleEn(titleEn);
+			c.setSortOrder(sortOrder);
 			c.setActive(true);
-			return repo.save(c);
+			return categories.save(c);
 		});
-	}
-
-	private static Category requireCategoryBySlug(CategoryRepository categories, String slug) {
-		return categories.findBySlug(slug)
-				.orElseThrow(() -> new IllegalStateException("Expected default category for slug: " + slug
-						+ " (should exist after ensureDefaultCategorySlugs)."));
-	}
-
-	private static HomeMainSlide slide(
-			int order,
-			String img,
-			String tAr,
-			String tEn,
-			String sAr,
-			String sEn,
-			String cAr,
-			String cEn,
-			String href) {
-		HomeMainSlide e = new HomeMainSlide();
-		e.setImageUrl(img);
-		e.setTitleAr(tAr);
-		e.setTitleEn(tEn);
-		e.setSubtitleAr(sAr);
-		e.setSubtitleEn(sEn);
-		e.setCtaLabelAr(cAr);
-		e.setCtaLabelEn(cEn);
-		e.setCtaHref(href);
-		e.setSortOrder(order);
-		e.setActive(true);
-		return e;
-	}
-
-	private static HomeCategoryTile tile(int order, String img, String ar, String en) {
-		HomeCategoryTile e = new HomeCategoryTile();
-		e.setImageUrl(img);
-		e.setTitleAr(ar);
-		e.setTitleEn(en);
-		e.setSortOrder(order);
-		e.setActive(true);
-		return e;
-	}
-
-	private static MidBanner mid(int order, String img, String ar, String en, String href) {
-		MidBanner b = new MidBanner();
-		b.setImageUrl(img);
-		b.setTitleAr(ar);
-		b.setTitleEn(en);
-		b.setLinkHref(href);
-		b.setSortOrder(order);
-		b.setActive(true);
-		return b;
-	}
-
-	private static Product p(
-			Category category,
-			String sku,
-			String href,
-			String image,
-			double rating,
-			String titleAr,
-			String titleEn,
-			BigDecimal current,
-			BigDecimal original,
-			String dAr,
-			String dEn,
-			String iAr,
-			String iEn,
-			String pAr,
-			String pEn,
-			String cAr,
-			String cEn,
-			String sAr,
-			String sEn,
-			int homeOrder) {
-		Product x = new Product();
-		x.setCategory(category);
-		x.setSku(sku);
-		x.setProductHref(href);
-		x.setImageUrl(image);
-		x.setRating(rating);
-		x.setTitleAr(titleAr);
-		x.setTitleEn(titleEn);
-		x.setCurrentPrice(current);
-		x.setOriginalPrice(original);
-		x.setDiscountPercentAr(dAr);
-		x.setDiscountPercentEn(dEn);
-		x.setInstallmentSummaryAr(iAr);
-		x.setInstallmentSummaryEn(iEn);
-		x.setPromoFooterAr(pAr);
-		x.setPromoFooterEn(pEn);
-		x.setCategoryBadgeAr(cAr);
-		x.setCategoryBadgeEn(cEn);
-		x.setSpecialBadgeAr(sAr);
-		x.setSpecialBadgeEn(sEn);
-		x.setFeaturedOnHome(true);
-		x.setHomeSortOrder(homeOrder);
-		x.setActive(true);
-		return x;
 	}
 }

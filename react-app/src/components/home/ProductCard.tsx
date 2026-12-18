@@ -1,12 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faCartPlus,
-  faCodeCompare,
-  faHeart,
-  faStar,
-} from '@fortawesome/free-solid-svg-icons'
+import { faCartPlus, faHeart, faStar } from '@fortawesome/free-solid-svg-icons'
 import type { HomeProduct, Lang } from '../../types/home'
 import { localized } from '../../utils/localized'
 import { pathWithLang } from '../../routing/langLink'
@@ -34,21 +29,9 @@ export function ProductCard({ product, lang }: Props) {
   const title = localized(product.titleAr, product.titleEn, lang)
   const brand = localized(product.categoryTitleAr, product.categoryTitleEn, lang)
   const currency = localized(product.currencyAr, product.currencyEn, lang)
-  const discount = localized(
-    product.discountPercentAr,
-    product.discountPercentEn,
-    lang,
-  )
-  const installment = localized(
-    product.installmentSummaryAr,
-    product.installmentSummaryEn,
-    lang,
-  )
+  const installment = localized(product.installmentSummaryAr, product.installmentSummaryEn, lang)
   const promo = localized(product.promoFooterAr, product.promoFooterEn, lang)
-  const categoryBadge =
-    product.categoryBadgeAr && product.categoryBadgeEn
-      ? localized(product.categoryBadgeAr, product.categoryBadgeEn, lang)
-      : null
+  const discount = localized(product.discountPercentAr, product.discountPercentEn, lang)
   const specialBadge =
     product.specialBadgeAr && product.specialBadgeEn
       ? localized(product.specialBadgeAr, product.specialBadgeEn, lang)
@@ -57,6 +40,7 @@ export function ProductCard({ product, lang }: Props) {
   const to = pathWithLang(product.productHref, lang)
   const a11y = msg(lang).a11y
   const locale = msg(lang).common.numberLocale
+  const hasDiscount = product.originalPrice > product.currentPrice
 
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -94,90 +78,46 @@ export function ProductCard({ product, lang }: Props) {
   }
 
   return (
-    <article className="card raya-product-card h-100 border shadow-none">
-      <div className="card-body p-3 d-flex flex-column">
-        <div className="d-flex justify-content-between align-items-start mb-1">
-          <button
-            type="button"
-            className={`btn btn-link p-0 lh-1 raya-card-icon-btn ${
-              heartOn ? 'text-danger' : 'text-secondary'
-            }`}
-            aria-pressed={heartOn}
-            aria-label={a11y.wishlist}
-            onClick={handleToggleWishlist}
-          >
-            <FontAwesomeIcon icon={faHeart} />
-          </button>
-          <button
-            type="button"
-            className="btn btn-link p-0 lh-1 raya-card-icon-btn text-secondary"
-            aria-label={a11y.compare}
-          >
-            <FontAwesomeIcon icon={faCodeCompare} />
-          </button>
-        </div>
-
-        <Link
-          to={to}
-          className="raya-product-card__media ratio ratio-1x1 d-block mb-2 text-decoration-none"
-        >
-          <img
-            src={product.imageUrl}
-            alt=""
-            className="object-fit-contain p-2"
-            loading="lazy"
-          />
+    <article className="dk-card">
+      <div className="dk-card__media">
+        <Link to={to} className="dk-card__media-link" aria-label={title}>
+          <img src={product.imageUrl} alt={title} loading="lazy" />
         </Link>
-
-        <div className="d-flex flex-wrap gap-1 mb-2">
-          {categoryBadge ? (
-            <span className="badge rounded-pill fw-normal raya-badge-raya">
-              {categoryBadge}
-            </span>
-          ) : null}
-          {specialBadge ? (
-            <span className="badge rounded-pill fw-normal raya-badge-hot">
-              {specialBadge}
-            </span>
-          ) : null}
-        </div>
-
-        <p className="raya-product-card__brand small text-secondary text-uppercase mb-1">
-          {brand}
-        </p>
-        <Link
-          to={to}
-          className="raya-product-card__title text-dark text-decoration-none fw-semibold mb-2"
-        >
-          {title}
-        </Link>
-
-        <div className="d-flex align-items-center gap-1 small text-secondary mb-2">
-          <FontAwesomeIcon icon={faStar} className="text-warning" />
-          <span className="fw-medium text-dark">{product.rating.toFixed(1)}</span>
-        </div>
-
-        <div className="d-flex align-items-baseline flex-wrap gap-2 mb-1">
-          <span className="raya-price-current fw-bold">
-            {product.currentPrice.toLocaleString(locale)} {currency}
-          </span>
-          <span className="raya-price-old text-muted small">
-            {product.originalPrice.toLocaleString(locale)} {currency}
-          </span>
-          <span className="raya-discount-pill">{discount}</span>
-        </div>
-
-        <p className="raya-installment small text-secondary mb-2">{installment}</p>
-        <p className="raya-promo-line small fw-semibold mb-3">{promo}</p>
         <button
           type="button"
-          className="raya-add-to-cart mt-auto w-100"
-          onClick={handleAddToCart}
+          className={`dk-card__wish ${heartOn ? 'is-on' : ''}`}
+          aria-pressed={heartOn}
+          aria-label={a11y.wishlist}
+          onClick={handleToggleWishlist}
         >
-          <span className="raya-add-to-cart__icon" aria-hidden>
-            <FontAwesomeIcon icon={faCartPlus} />
+          <FontAwesomeIcon icon={faHeart} />
+        </button>
+        {hasDiscount && discount ? <span className="dk-card__off">{discount}</span> : null}
+      </div>
+
+      <div className="dk-card__body">
+        <p className="dk-card__brand">{brand}</p>
+        <Link to={to} className="dk-card__title">
+          {title}
+        </Link>
+        <div className="dk-card__rating">
+          <FontAwesomeIcon icon={faStar} />
+          <span>{product.rating.toFixed(1)}</span>
+          {specialBadge ? <span className="ms-auto dk-card__tagline">{specialBadge}</span> : null}
+        </div>
+        <div className="dk-card__price">
+          <span className="dk-card__now">
+            {product.currentPrice.toLocaleString(locale)} {currency}
           </span>
-          <span className="raya-add-to-cart__label">{tc.addToCart}</span>
+          {hasDiscount ? (
+            <span className="dk-card__was">{product.originalPrice.toLocaleString(locale)}</span>
+          ) : null}
+        </div>
+        {installment ? <p className="dk-card__install">{installment}</p> : null}
+        {!installment && promo ? <p className="dk-card__install">{promo}</p> : null}
+        <button type="button" className="dk-card__cart" onClick={handleAddToCart}>
+          <FontAwesomeIcon icon={faCartPlus} className="fa-xs" />
+          {tc.addToCart}
         </button>
       </div>
     </article>

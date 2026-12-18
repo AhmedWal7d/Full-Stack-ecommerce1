@@ -22,8 +22,8 @@ public class FooterReadService {
 							new FooterColumnDto("عن الشركة", List.of(
 									new FooterLinkDto("من نحن؟", "/about"),
 									new FooterLinkDto("الفروع", "/stores"),
-									new FooterLinkDto("بيع على راية", "/sell-on-raya"),
-									new FooterLinkDto("راية بلس", "/raya-plus"))),
+									new FooterLinkDto("بيع على دكان", "/contact"),
+									new FooterLinkDto("دكان بلس", "/about"))),
 							new FooterColumnDto("خدمة العملاء", List.of(
 									new FooterLinkDto("طلب/تتبع الصيانة", "/maintenance"),
 									new FooterLinkDto("لايف شات", "/live-chat"),
@@ -37,7 +37,7 @@ public class FooterReadService {
 							new FooterColumnDto("قانوني", List.of(
 									new FooterLinkDto("الشروط و الأحكام", "/terms"),
 									new FooterLinkDto("سياسة الخصوصية", "/privacy")))),
-					"© 2021 - راية شوب | جميع الحقوق محفوظة");
+					"© 2026 - دكان | جميع الحقوق محفوظة");
 		}
 		return new WebFooterResponse(
 				"Newsletter",
@@ -47,8 +47,8 @@ public class FooterReadService {
 						new FooterColumnDto("About", List.of(
 								new FooterLinkDto("Who we are", "/about"),
 								new FooterLinkDto("Branches", "/stores"),
-								new FooterLinkDto("Sell on Raya", "/sell-on-raya"),
-								new FooterLinkDto("Raya Plus", "/raya-plus"))),
+								new FooterLinkDto("Sell on Dakkan", "/contact"),
+								new FooterLinkDto("Dakkan Plus", "/about"))),
 						new FooterColumnDto("Customer service", List.of(
 								new FooterLinkDto("Request / track maintenance", "/maintenance"),
 								new FooterLinkDto("Live chat", "/live-chat"),
@@ -62,6 +62,6 @@ public class FooterReadService {
 						new FooterColumnDto("Legal", List.of(
 								new FooterLinkDto("Terms & conditions", "/terms"),
 								new FooterLinkDto("Privacy policy", "/privacy")))),
-				"© 2021 - Raya Shop | All rights reserved");
+				"© 2026 - Dakkan | All rights reserved");
 	}
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom'
 import { ScrollToTop } from './components/ScrollToTop'
 import { Toaster } from 'sonner'
@@ -6,7 +7,8 @@ import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { FavoritesProvider } from './context/FavoritesContext'
 import { RequireAuth } from './auth/RequireAuth'
-import { RayaNavbar } from './components/RayaNavbar'
+import { StoreHeader } from './components/layout/StoreHeader'
+import { LoadingScreen } from './components/LoadingScreen'
 import { SiteFooter } from './components/layout/SiteFooter'
 import { HomeFloatButtons } from './components/layout/HomeFloatButtons'
 import { HomePage } from './pages/HomePage'
@@ -54,7 +56,7 @@ function Layout() {
 
   return (
     <>
-      <RayaNavbar />
+      <StoreHeader />
       <div className="min-vh-100 d-flex flex-column">
         <main className="flex-grow-1 bg-light overflow-x-visible">
           <Outlet />
@@ -67,8 +69,16 @@ function Layout() {
 }
 
 function App() {
+  const [booting, setBooting] = useState(true)
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setBooting(false), 850)
+    return () => window.clearTimeout(id)
+  }, [])
+
   return (
     <BrowserRouter>
+      <LoadingScreen visible={booting} />
       <ScrollToTop />
       <LangProvider>
         <AuthProvider>

@@ -200,7 +200,7 @@ export const translations = {
       removeFromWishlist: 'إزالة من المفضلة',
     },
     admin: {
-      brand: 'RAYA Admin',
+      brand: 'دكان Admin',
       loginTitle: 'تسجيل دخول المسؤول',
       loginSubtitle: 'أدخل بيانات حساب يملك صلاحية ROLE_ADMIN',
       email: 'البريد',
@@ -598,7 +598,7 @@ export const translations = {
       removeFromWishlist: 'Remove from wishlist',
     },
     admin: {
-      brand: 'RAYA Admin',
+      brand: 'دكان Admin',
       loginTitle: 'Admin sign-in',
       loginSubtitle: 'Use an account with ROLE_ADMIN',
       email: 'Email',

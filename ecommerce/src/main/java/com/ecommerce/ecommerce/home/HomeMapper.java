@@ -28,7 +28,7 @@ public final class HomeMapper {
 	}
 
 	public static WebCategoryTileDto toWebCategory(HomeCategoryTile e) {
-		return new WebCategoryTileDto(e.getId(), e.getImageUrl(), e.getTitleAr(), e.getTitleEn());
+		return new WebCategoryTileDto(e.getId(), e.getImageUrl(), e.getTitleAr(), e.getTitleEn(), e.getSlug());
 	}
 
 	public static WebMidBannerDto toWebMid(MidBanner e) {

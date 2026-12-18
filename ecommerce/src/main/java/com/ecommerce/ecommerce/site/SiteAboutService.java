@@ -51,8 +51,8 @@ public class SiteAboutService {
 		s.setId(SiteAbout.SINGLETON_ID);
 		s.setSectionTitleAr("من نحن");
 		s.setSectionTitleEn("About us");
-		s.setBodyAr("نحن متجر راية للتجارة الإلكترونية. نقدم منتجات مختارة بعناية وخدمة عملاء على مدار الساعة.");
-		s.setBodyEn("Raya Shop is your trusted online store. We curate quality products and support you every day.");
+		s.setBodyAr("دكان متجر مصري بيجمع كل حاجة للبيت والمطبخ في مكان واحد: موبايلات وأجهزة، أدوات مطبخ، ديكور وإكسسوارات — بأسعار واضحة، شحن سريع، وإرجاع مجاني خلال ١٤ يوم.");
+		s.setBodyEn("Dakkan is an Egyptian online store for the home: mobiles, electronics, kitchen tools, decor and accessories — clear prices, fast delivery and free returns within 14 days.");
 		return siteAboutRepository.save(s);
 	}
 }
