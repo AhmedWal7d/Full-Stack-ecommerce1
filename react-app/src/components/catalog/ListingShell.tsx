@@ -39,6 +39,9 @@ type Props = {
   onClearAll: () => void
   onSort: (value: ProductSortKey) => void
   activeCount: number
+  emptyTitle?: string
+  emptyBody?: string
+  suggestions?: { label: string; to: string }[]
 }
 
 /**
@@ -68,6 +71,9 @@ export function ListingShell({
   onClearAll,
   onSort,
   activeCount,
+  emptyTitle,
+  emptyBody,
+  suggestions,
 }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const t = msg(lang).catalog.filters
@@ -186,6 +192,9 @@ export function ListingShell({
                 onClearFilters={onClearAll}
                 onShowMore={onShowMore}
                 hasMore={hasMore}
+                emptyTitle={emptyTitle}
+                emptyBody={emptyBody}
+                suggestions={suggestions}
               />
             )}
           </div>

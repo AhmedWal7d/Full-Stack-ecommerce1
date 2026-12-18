@@ -48,13 +48,8 @@ public class ProductBrowseService {
 	@Transactional(readOnly = true)
 	public ProductFacetsResponse facets(ProductFilter filter) {
 		ProductFilter scope = filter.withoutPriceAndRating();
-		List<Product> rows = productRepository.searchActiveFiltered(
-				needleOrNull(scope.q()),
-				!scope.hasCategoryFilter(),
-				scope.categoryIdsOrNone(),
-				ProductFilter.NO_MIN_PRICE,
-				ProductFilter.NO_MAX_PRICE,
-				0d);
+		List<Product> rows = searchRows(scope.q(), !scope.hasCategoryFilter(), scope.categoryIdsOrNone(),
+				ProductFilter.NO_MIN_PRICE, ProductFilter.NO_MAX_PRICE, 0d);
 
 		long total = rows.stream()
 				.filter(p -> matchesPrice(p, filter) && matchesRating(p, filter) && matchesOffer(p, filter))
@@ -127,6 +122,46 @@ public class ProductBrowseService {
 				offers);
 	}
 
+	/**
+	 * يبحث بالكلمة كما هي، ولو مالقاش نتائج بيجرّب صيغ الحروف العربية البديلة
+	 * (ا/أ/إ/آ، ه/ة، ي/ى) لأن الناس بتكتب نفس الكلمة بأشكال مختلفة.
+	 */
+	private List<Product> searchRows(String q, boolean allCategories, List<Long> categoryIds,
+			BigDecimal minPrice, BigDecimal maxPrice, double minRating) {
+		String needle = needleOrNull(q);
+		List<Product> rows = productRepository.searchActiveFiltered(needle, allCategories, categoryIds, minPrice,
+				maxPrice, minRating);
+		if (!rows.isEmpty() || needle == null) {
+			return rows;
+		}
+		for (String variant : arabicVariants(needle)) {
+			rows = productRepository.searchActiveFiltered(variant, allCategories, categoryIds, minPrice, maxPrice,
+					minRating);
+			if (!rows.isEmpty()) {
+				return rows;
+			}
+		}
+		return rows;
+	}
+
+	/** صيغ عربية بديلة للكلمة (بحد أقصى ثلاث محاولات). */
+	private static List<String> arabicVariants(String needle) {
+		java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+		if (needle.indexOf('ا') >= 0) {
+			out.add(needle.replace('ا', 'أ'));
+			out.add(needle.replace('ا', 'إ'));
+			out.add(needle.replace('ا', 'آ'));
+		}
+		if (needle.indexOf('ه') >= 0) {
+			out.add(needle.replace('ه', 'ة'));
+		}
+		if (needle.indexOf('ي') >= 0) {
+			out.add(needle.replace('ي', 'ى'));
+		}
+		out.remove(needle);
+		return out.stream().limit(3).toList();
+	}
+
 	/** نص البحث بعد التنظيف، أو null حين لا يوجد بحث. */
 	private static String needleOrNull(String q) {
 		if (q == null || q.isBlank()) {
@@ -138,13 +173,8 @@ public class ProductBrowseService {
 
 	/** المنتجات المطابقة (بعد الفلاتر كلها) بترتيبها المطلوب، بلا ترقيم صفحات. */
 	private List<Product> matching(ProductFilter filter) {
-		return productRepository.searchActiveFiltered(
-						needleOrNull(filter.q()),
-						!filter.hasCategoryFilter(),
-						filter.categoryIdsOrNone(),
-						filter.minPrice(),
-						filter.maxPrice(),
-						filter.minRating())
+		return searchRows(filter.q(), !filter.hasCategoryFilter(), filter.categoryIdsOrNone(),
+						filter.minPrice(), filter.maxPrice(), filter.minRating())
 				.stream()
 				.filter(p -> matchesOffer(p, filter))
 				.sorted(comparator(filter.sort()))

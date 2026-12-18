@@ -69,6 +69,14 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 				or locate(:needle, p.titleAr) > 0
 				or locate(lower(:needle), lower(p.titleEn)) > 0
 				or (p.sku is not null and locate(lower(:needle), lower(p.sku)) > 0)
+				or exists (
+					select 1 from Category c
+					where c = p.category
+					and (
+						locate(:needle, c.titleAr) > 0
+						or locate(lower(:needle), lower(c.titleEn)) > 0
+					)
+				)
 			)
 			and (:allCategories = true or p.category.id in :categoryIds)
 			and p.currentPrice >= :minPrice

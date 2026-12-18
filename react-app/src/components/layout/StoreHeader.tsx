@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faBars,
@@ -26,6 +26,7 @@ import { Logo } from '../brand/Logo'
 export function StoreHeader() {
   const { lang, setLang } = useLang()
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
   const { isAuthenticated, logout } = useAuth()
   const { itemCount } = useCart()
   const { itemCount: favCount } = useFavorites()
@@ -37,6 +38,12 @@ export function StoreHeader() {
   const [catOpen, setCatOpen] = useState(false)
   const [cats, setCats] = useState<WebStoreCategory[]>([])
   const [term, setTerm] = useState('')
+
+  useEffect(() => {
+    if (!pathname.endsWith('/search')) return
+    const q = new URLSearchParams(search).get('q')
+    if (q) setTerm(q)
+  }, [pathname, search])
   const catRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {

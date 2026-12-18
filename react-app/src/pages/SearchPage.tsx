@@ -84,6 +84,13 @@ export function SearchPage() {
   const total = Math.max(facets?.total ?? 0, products.length)
   const shortQuery = q.length < WEB_SEARCH_MIN_CHARS
 
+  const suggestions = (facets?.categories ?? [])
+    .slice(0, 6)
+    .map((c) => ({
+      label: lang === 'ar' ? c.titleAr : c.titleEn,
+      to: pathWithLang(`/c/${c.slug}`, lang),
+    }))
+
   return (
     <ListingShell
       lang={lang}
@@ -108,6 +115,21 @@ export function SearchPage() {
       onClearAll={clearAll}
       onSort={setSort}
       activeCount={activeCount([])}
+      emptyTitle={
+        shortQuery
+          ? undefined
+          : lang === 'ar'
+            ? `مفيش نتائج لـ «${q}»`
+            : `No results for “${q}”`
+      }
+      emptyBody={
+        shortQuery
+          ? undefined
+          : lang === 'ar'
+            ? 'جرّب كلمة أقصر أو اسم ماركة، أو ابدأ من التصنيفات دي:'
+            : 'Try a shorter word or a brand name, or start from these categories:'
+      }
+      suggestions={shortQuery ? undefined : suggestions}
     />
   )
 }

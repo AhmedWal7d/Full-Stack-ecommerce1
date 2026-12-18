@@ -1335,3 +1335,23 @@ html[dir='ltr'] .dk-banner::after {
 .dk-section--sand + .dk-section {
   padding-top: clamp(1.2rem, 2vw, 1.8rem);
 }
+
+/* ——— empty search suggestions ——— */
+.raya-empty-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--dk-line);
+  background: #fff;
+  color: var(--dk-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.raya-empty-chip:hover {
+  border-color: var(--dk-teal);
+  color: var(--dk-teal);
+  background: var(--dk-teal-soft);
+}

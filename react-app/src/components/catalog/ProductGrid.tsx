@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBoxOpen, faChevronDown, faMugHot } from '@fortawesome/free-solid-svg-icons'
 import { ProductCard } from '../home/ProductCard'
@@ -12,6 +13,10 @@ type Props = {
   onClearFilters: () => void
   onShowMore: () => void
   hasMore: boolean
+  /** نص مخصص لحالة الفراغ (صفحة البحث مثلًا). */
+  emptyTitle?: string
+  emptyBody?: string
+  suggestions?: { label: string; to: string }[]
 }
 
 function SkeletonCard() {
@@ -35,6 +40,9 @@ export function ProductGrid({
   onClearFilters,
   onShowMore,
   hasMore,
+  emptyTitle,
+  emptyBody,
+  suggestions,
 }: Props) {
   const t = msg(lang).catalog.filters
 
@@ -56,8 +64,17 @@ export function ProductGrid({
         <span className="raya-empty-state__icon" aria-hidden>
           <FontAwesomeIcon icon={faMugHot} />
         </span>
-        <h2 className="raya-empty-state__title">{t.emptyTitle}</h2>
-        <p className="raya-empty-state__body">{t.emptyBody}</p>
+        <h2 className="raya-empty-state__title">{emptyTitle ?? t.emptyTitle}</h2>
+        <p className="raya-empty-state__body">{emptyBody ?? t.emptyBody}</p>
+        {suggestions && suggestions.length > 0 ? (
+          <div className="raya-empty-state__suggest d-flex flex-wrap justify-content-center gap-2 my-3">
+            {suggestions.map((x) => (
+              <Link key={x.to} to={x.to} className="raya-empty-chip">
+                {x.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
         <button type="button" className="raya-empty-state__btn" onClick={onClearFilters}>
           <FontAwesomeIcon icon={faBoxOpen} aria-hidden />
           {t.emptyAction}
