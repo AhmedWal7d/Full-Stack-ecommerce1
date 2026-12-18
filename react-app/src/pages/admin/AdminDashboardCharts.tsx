@@ -11,6 +11,8 @@ import {
   type ChartOptions,
 } from 'chart.js'
 import { Bar, Doughnut } from 'react-chartjs-2'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faChartPie, faChartSimple } from '@fortawesome/free-solid-svg-icons'
 import type { Lang } from '../../types/home'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend)
@@ -40,6 +42,10 @@ type Props = {
     kpiContactInbox: string
     kpiUnread: string
     chartProductsByCategory: string
+    chartCategoriesHint: string
+    chartSiteContentHint: string
+    chartEmptyTitle: string
+    chartEmptyBody: string
     chartSiteContent: string
     uncategorized: string
   }
@@ -219,14 +225,20 @@ export function AdminDashboardCharts({
 
       <div className="row g-3 align-items-stretch">
         <div className="col-lg-7">
-          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100">
+          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100 admin-chart-card">
             <div className="card-body" dir={rtl ? 'rtl' : 'ltr'}>
-              <div style={{ height: Math.max(260, barData.labels.length * 36) }}>
+              <div className="admin-chart-card__head">
+                <h2 className="admin-chart-card__title">{t.chartProductsByCategory}</h2>
+                <p className="admin-chart-card__hint">{t.chartCategoriesHint}</p>
+              </div>
+              <div style={{ height: Math.max(240, barData.labels.length * 36) }}>
                 {hasBarData ? (
                   <Bar data={barData} options={barOptions} />
                 ) : (
-                  <div className="d-flex align-items-center justify-content-center h-100 text-secondary small">
-                    —
+                  <div className="admin-chart-empty">
+                    <FontAwesomeIcon icon={faChartSimple} />
+                    <strong>{t.chartEmptyTitle}</strong>
+                    <span>{t.chartEmptyBody}</span>
                   </div>
                 )}
               </div>
@@ -234,14 +246,20 @@ export function AdminDashboardCharts({
           </div>
         </div>
         <div className="col-lg-5">
-          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100">
+          <div className="card border-0 shadow-sm admin-content-card rounded-3 h-100 admin-chart-card">
             <div className="card-body" dir={rtl ? 'rtl' : 'ltr'}>
-              <div style={{ height: 320 }}>
+              <div className="admin-chart-card__head">
+                <h2 className="admin-chart-card__title">{t.chartSiteContent}</h2>
+                <p className="admin-chart-card__hint">{t.chartSiteContentHint}</p>
+              </div>
+              <div style={{ height: 300 }}>
                 {hasDoughnutData ? (
                   <Doughnut data={doughnutData} options={doughnutOptions} />
                 ) : (
-                  <div className="d-flex align-items-center justify-content-center h-100 text-secondary small">
-                    —
+                  <div className="admin-chart-empty">
+                    <FontAwesomeIcon icon={faChartPie} />
+                    <strong>{t.chartEmptyTitle}</strong>
+                    <span>{t.chartEmptyBody}</span>
                   </div>
                 )}
               </div>

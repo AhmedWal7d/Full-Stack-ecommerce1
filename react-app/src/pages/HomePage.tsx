@@ -6,6 +6,7 @@ import { ProductRailSection } from '../components/home/ProductRailSection'
 import { MidBanners } from '../components/home/MidBanners'
 import { HomeTrustBar } from '../components/layout/HomeTrustBar'
 import { HomePromoStrip } from '../components/layout/HomePromoStrip'
+import { HomeExtras } from '../components/home/HomeExtras'
 import { msg } from '../i18n/translations'
 
 export function HomePage() {
@@ -47,13 +48,14 @@ export function HomePage() {
       </div>
 
       <div className="container-fluid raya-container">
-        <ProductRailSection section={data.chosenForYou} lang={lang} />
-        <ProductRailSection section={data.bestOffers} lang={lang} />
+        <ProductRailSection section={data.chosenForYou} lang={lang} variant="chosen" />
+        <ProductRailSection section={data.bestOffers} lang={lang} variant="best" />
         <MidBanners banners={data.midBanners} lang={lang} />
-        <ProductRailSection section={data.mostWanted} lang={lang} />
+        <ProductRailSection section={data.mostWanted} lang={lang} variant="most" />
       </div>
 
       <HomePromoStrip lang={lang} />
+      <HomeExtras lang={lang} />
       <HomeTrustBar lang={lang} />
     </div>
   )

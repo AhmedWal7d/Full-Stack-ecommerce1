@@ -5,6 +5,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faCartPlus,
   faHeart,
+  faMinus,
+  faPlus,
   faStar,
 } from '@fortawesome/free-solid-svg-icons'
 import { fetchProductDetailBySlug } from '../api/fetchCatalog'
@@ -51,6 +53,7 @@ export function ProductDetailPage() {
   const locale = msg(lang).common.numberLocale
   const a11y = msg(lang).a11y
   const [state, setState] = useState<LoadState>({ status: 'loading' })
+  const [qty, setQty] = useState(1)
 
   useEffect(() => {
     if (!slug) {
@@ -168,7 +171,7 @@ export function ProductDetailPage() {
       return
     }
     try {
-      await addToCart(p.id, 1)
+      await addToCart(p.id, qty)
       toast.success(tc.added)
     } catch (err) {
       const m = err instanceof CartApiError ? err.message : tc.error
@@ -256,7 +259,29 @@ export function ProductDetailPage() {
                 <p className="mb-0 fw-semibold text-dark lh-lg">{promo}</p>
               </div>
               <p className="raya-product-detail__trust small text-muted mb-4">{tp.trust}</p>
-              <div className="d-flex flex-wrap gap-2 mt-auto">
+              <div className="d-flex flex-wrap align-items-center gap-2 mt-auto">
+                <div className="raya-qty" role="group" aria-label={tp.qtyLabel}>
+                  <button
+                    type="button"
+                    className="raya-qty__btn"
+                    aria-label="-"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    disabled={qty <= 1}
+                  >
+                    <FontAwesomeIcon icon={faMinus} />
+                  </button>
+                  <span className="raya-qty__value" aria-live="polite">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    className="raya-qty__btn"
+                    aria-label="+"
+                    onClick={() => setQty((q) => Math.min(99, q + 1))}
+                  >
+                    <FontAwesomeIcon icon={faPlus} />
+                  </button>
+                </div>
                 <button
                   type="button"
                   className="btn btn-primary btn-lg px-4 px-md-5 fw-bold rounded-pill raya-product-detail__cta"

@@ -51,6 +51,39 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 			""")
 	List<Product> searchActiveWithCategory(@Param("q") String q, Pageable pageable);
 
+	/**
+	 * قائمة المتجر مع تصفية اختيارية: نص بحث، تصنيفات، نطاق سعر، حد أدنى للتقييم.
+	 * <p>
+	 * {@code needle} يقبل null (يعني بلا بحث نصي) ويُمرَّر كنص البحث نفسه.
+	 * نستخدم {@code locate} بدل {@code like} لأن Hibernate يولّد {@code like ? escape ''}
+	 * وH2 في وضع Oracle لا يطابق أي صف مع {@code escape ''} — أي أن البحث بالاسم كان معطّلًا. بقية المعاملات غير قابلة لأن تكون null:
+	 * {@code allCategories=true}، {@code NO_MIN_PRICE}/{@code NO_MAX_PRICE}، تقييم 0 تعني «بلا فلتر». التصنيف يُقارن
+	 * عبر {@code p.category.id} (عمود المفتاح الأجنبي) حتى لا يتحول إلى join داخلي
+	 * يستبعد المنتجات بلا تصنيف عند عدم التصفية.
+	 */
+	@Query("""
+			select distinct p from Product p left join fetch p.category
+			where p.active = true
+			and (
+				:needle is null
+				or locate(:needle, p.titleAr) > 0
+				or locate(lower(:needle), lower(p.titleEn)) > 0
+				or (p.sku is not null and locate(lower(:needle), lower(p.sku)) > 0)
+			)
+			and (:allCategories = true or p.category.id in :categoryIds)
+			and p.currentPrice >= :minPrice
+			and p.currentPrice <= :maxPrice
+			and p.rating >= :minRating
+			order by p.id asc
+			""")
+	List<Product> searchActiveFiltered(
+			@Param("needle") String needle,
+			@Param("allCategories") boolean allCategories,
+			@Param("categoryIds") List<Long> categoryIds,
+			@Param("minPrice") java.math.BigDecimal minPrice,
+			@Param("maxPrice") java.math.BigDecimal maxPrice,
+			@Param("minRating") double minRating);
+
 	Optional<Product> findByActiveTrueAndProductHref(String productHref);
 
 	@Query("""

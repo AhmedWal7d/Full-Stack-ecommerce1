@@ -1,17 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { fetchWebSearch, WEB_SEARCH_MIN_CHARS } from '../api/fetchCatalog'
-import { ProductCard } from '../components/home/ProductCard'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { fetchWebFacets, fetchWebSearch, WEB_SEARCH_MIN_CHARS } from '../api/fetchCatalog'
 import { useLang } from '../context/LangContext'
 import { msg } from '../i18n/translations'
 import { pathWithLang } from '../routing/langLink'
+import { useProductFilters } from '../hooks/useProductFilters'
+import { ListingShell } from '../components/catalog/ListingShell'
+import type { ProductFacets } from '../types/catalog'
 import type { HomeProduct } from '../types/home'
 
-type State =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ready'; products: HomeProduct[] }
-  | { status: 'error'; message: string }
+const PAGE_SIZE = 12
+const SEARCH_LIMIT = 50
 
 export function SearchPage() {
   const { lang } = useLang()
@@ -19,80 +18,96 @@ export function SearchPage() {
   const qRaw = params.get('q') ?? ''
   const q = useMemo(() => qRaw.trim(), [qRaw])
   const ps = msg(lang).pages.search
-  const [state, setState] = useState<State>({ status: 'idle' })
+
+  const {
+    filters,
+    toggleCategory,
+    selectAllCategories,
+    setPriceRange,
+    setMinRating,
+    setMinDiscount,
+    setSort,
+    clearAll,
+    activeCount,
+  } = useProductFilters()
+
+  const [products, setProducts] = useState<HomeProduct[]>([])
+  const [facets, setFacets] = useState<ProductFacets | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [facetsLoading, setFacetsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [visible, setVisible] = useState(PAGE_SIZE)
+  const requestSeq = useRef(0)
+
+  const activeCategoryIds = filters.categoryIds ?? []
+  const filterKey = `${activeCategoryIds.join(',')}|${filters.minPrice ?? ''}|${filters.maxPrice ?? ''}|${
+    filters.minRating ?? ''
+  }|${filters.minDiscount ?? ''}|${filters.sort}`
 
   useEffect(() => {
     if (q.length < WEB_SEARCH_MIN_CHARS) {
-      setState({ status: 'idle' })
+      setProducts([])
+      setFacets(null)
+      setLoading(false)
       return
     }
+    const controller = new AbortController()
+    const seq = ++requestSeq.current
+    setLoading(true)
+    setFacetsLoading(true)
+    setError(null)
 
-    let cancelled = false
-    setState({ status: 'loading' })
-    void (async () => {
-      try {
-        const products = await fetchWebSearch(lang, q, 48)
-        if (!cancelled) setState({ status: 'ready', products })
-      } catch (e) {
-        if (!cancelled) {
-          setState({
-            status: 'error',
-            message: e instanceof Error ? e.message : ps.loadError,
-          })
-        }
-      }
-    })()
+    Promise.all([
+      fetchWebSearch(lang, q, SEARCH_LIMIT, controller.signal, filters, activeCategoryIds),
+      fetchWebFacets(lang, filters, activeCategoryIds, controller.signal, q).catch(() => null),
+    ])
+      .then(([list, facetData]) => {
+        if (controller.signal.aborted || seq !== requestSeq.current) return
+        setProducts(list)
+        setFacets(facetData)
+        setVisible(PAGE_SIZE)
+      })
+      .catch((e: unknown) => {
+        if (controller.signal.aborted || seq !== requestSeq.current) return
+        setError(e instanceof Error ? e.message : ps.loadError)
+      })
+      .finally(() => {
+        if (controller.signal.aborted || seq !== requestSeq.current) return
+        setLoading(false)
+        setFacetsLoading(false)
+      })
 
-    return () => {
-      cancelled = true
-    }
-  }, [q, lang, ps.loadError])
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, lang, filterKey])
+
+  const total = Math.max(facets?.total ?? 0, products.length)
+  const shortQuery = q.length < WEB_SEARCH_MIN_CHARS
 
   return (
-    <div className="container-fluid raya-container py-4 py-md-5">
-      <nav aria-label="breadcrumb" className="mb-3">
-        <ol className="breadcrumb mb-0">
-          <li className="breadcrumb-item">
-            <Link to={pathWithLang('/', lang)}>{msg(lang).common.home}</Link>
-          </li>
-          <li className="breadcrumb-item active" aria-current="page">
-            {ps.title}
-          </li>
-        </ol>
-      </nav>
-
-      <h1 className="h4 fw-bold text-dark mb-1">{ps.title}</h1>
-      {q.length >= WEB_SEARCH_MIN_CHARS ? (
-        <p className="text-secondary mb-4">
-          {ps.subtitle} «{q}»
-        </p>
-      ) : (
-        <p className="text-secondary mb-4">{ps.emptyQuery}</p>
-      )}
-
-      {q.length < WEB_SEARCH_MIN_CHARS ? (
-        <p className="small text-muted">{ps.hintMin}</p>
-      ) : state.status === 'loading' ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">{ps.loading}</span>
-          </div>
-        </div>
-      ) : state.status === 'error' ? (
-        <div className="alert alert-danger" role="alert">
-          {state.message}
-        </div>
-      ) : state.status === 'ready' && state.products.length === 0 ? (
-        <p className="text-secondary">{ps.noResults}</p>
-      ) : state.status === 'ready' ? (
-        <div className="row g-3 g-md-4">
-          {state.products.map((p) => (
-            <div key={p.id} className="col-6 col-md-4 col-lg-3">
-              <ProductCard product={p} lang={lang} />
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <ListingShell
+      lang={lang}
+      title={ps.title}
+      subtitle={shortQuery ? ps.emptyQuery : `${ps.subtitle} «${q}»`}
+      crumbs={[{ label: msg(lang).common.home, to: pathWithLang('/', lang) }, { label: ps.title }]}
+      products={products.slice(0, visible)}
+      total={shortQuery ? 0 : total}
+      facets={shortQuery ? null : facets}
+      filters={filters}
+      activeCategoryIds={activeCategoryIds}
+      loading={loading}
+      facetsLoading={facetsLoading}
+      error={error}
+      hasMore={visible < products.length}
+      onShowMore={() => setVisible((v) => v + PAGE_SIZE)}
+      onToggleCategory={(id) => toggleCategory(id, [])}
+      onSelectAllCategories={selectAllCategories}
+      onPriceRange={setPriceRange}
+      onRating={setMinRating}
+      onDiscount={setMinDiscount}
+      onClearAll={clearAll}
+      onSort={setSort}
+      activeCount={activeCount([])}
+    />
   )
 }

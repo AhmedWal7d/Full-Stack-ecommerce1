@@ -56,6 +56,7 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
                 "/api/web/about",
                 "/api/web/categories",
                 "/api/web/products",
+                "/api/web/products/facets",
                 "/api/web/products/slug/**",
                 "/api/web/search"
             ).permitAll()

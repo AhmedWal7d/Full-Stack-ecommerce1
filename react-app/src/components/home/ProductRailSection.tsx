@@ -11,12 +11,22 @@ import { pathWithLang } from '../../routing/langLink'
 import { msg } from '../../i18n/translations'
 import { ProductCard } from './ProductCard'
 
+export type RailVariant = 'chosen' | 'best' | 'most'
+
 type Props = {
   section: ChosenForYouSection
   lang: Lang
+  /** كل شريط له شكل مستقل: أبيض بحدود، شريط داكن، أو خلفية زرقاء فاتحة. */
+  variant?: RailVariant
 }
 
-export function ProductRailSection({ section, lang }: Props) {
+const KICKERS: Record<RailVariant, { ar: string; en: string }> = {
+  chosen: { ar: 'مختارة بعناية', en: 'Handpicked' },
+  best: { ar: 'وفّر أكثر', en: 'Save more' },
+  most: { ar: 'الأكثر طلباً الآن', en: 'Trending now' },
+}
+
+export function ProductRailSection({ section, lang, variant = 'chosen' }: Props) {
   const a11y = msg(lang).a11y
   const scrollerRef = useRef<HTMLDivElement | null>(null)
 
@@ -40,12 +50,29 @@ export function ProductRailSection({ section, lang }: Props) {
   const ctaHref = section.ctaHref
   const showCta = Boolean(ctaHref && cta)
 
+  const kicker = KICKERS[variant][lang]
+
   return (
-    <section className="raya-product-section mb-5">
+    <section className={`raya-rail raya-rail--${variant} mb-4`}>
       <div className="container-fluid raya-container">
-        <h2 className="raya-product-section__title text-center text-dark fw-bold mb-4">
-          {title}
-        </h2>
+        <header className="raya-rail__head">
+          <div className="raya-rail__heading">
+            <span className="raya-rail__kicker">{kicker}</span>
+            <h2 className="raya-rail__title">{title}</h2>
+          </div>
+          {showCta && ctaHref ? (
+            <Link
+              to={pathWithLang(ctaHref, lang)}
+              className="raya-rail__cta d-inline-flex align-items-center gap-2"
+            >
+              <span>{cta}</span>
+              <FontAwesomeIcon
+                icon={lang === 'ar' ? faChevronLeft : faChevronRight}
+                className="small"
+              />
+            </Link>
+          ) : null}
+        </header>
 
         <div className="raya-product-slider-wrap position-relative">
           <button
@@ -77,22 +104,6 @@ export function ProductRailSection({ section, lang }: Props) {
           </div>
         </div>
 
-        {showCta && ctaHref ? (
-          <div className="text-center mt-4 pt-1">
-            <Link
-              to={pathWithLang(ctaHref, lang)}
-              className="btn raya-view-all-pill btn-sm px-4 py-2 rounded-pill fw-bold d-inline-flex align-items-center gap-3"
-            >
-              <span>{cta}</span>
-              <span className="raya-view-all-pill__icon d-inline-flex align-items-center justify-content-center rounded-circle">
-                <FontAwesomeIcon
-                  icon={lang === 'ar' ? faChevronLeft : faChevronRight}
-                  className="small"
-                />
-              </span>
-            </Link>
-          </div>
-        ) : null}
       </div>
     </section>
   )

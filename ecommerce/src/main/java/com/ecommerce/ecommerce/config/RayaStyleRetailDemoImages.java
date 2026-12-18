@@ -13,8 +13,13 @@ public final class RayaStyleRetailDemoImages {
 	private RayaStyleRetailDemoImages() {
 	}
 
+	/**
+	 * صور العرض التجريبية: كانت روابط Unsplash القديمة ترجع 404 (صور محذوفة)،
+	 * فنستخدم مصدرًا ثابتًا يعتمد على بذرة مشتقة من المعرّف — نفس الصورة في كل تشغيل
+	 * وبلا روابط ميتة.
+	 */
 	private static String u(String photoId, int w, int h) {
-		return "https://images.unsplash.com/" + photoId + "?auto=format&fit=crop&w=" + w + "&h=" + h + "&q=85";
+		return "https://picsum.photos/seed/" + photoId + "/" + w + "/" + h;
 	}
 
 	/* --- Hero slider (16:7 style) --- */
