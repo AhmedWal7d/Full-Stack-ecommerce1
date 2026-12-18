@@ -25,7 +25,10 @@ export function CategoryShowcase({ items, counts, lang }: Props) {
     if (!el) return
     const card = el.querySelector<HTMLElement>('.dk-cat-card')
     const step = card ? card.offsetWidth + 14 : Math.round(el.clientWidth * 0.7)
-    el.scrollBy({ left: dir === 'next' ? step : -step, behavior: 'smooth' })
+    // في RTL يكون «التالي» باتجاه اليسار، فالإشارة تنعكس وإلا لا يتحرك الشريط.
+    const rtl = window.getComputedStyle(el).direction === 'rtl'
+    const sign = dir === 'next' ? 1 : -1
+    el.scrollBy({ left: sign * step * (rtl ? -1 : 1), behavior: 'smooth' })
   }, [])
 
   if (!items.length) return null
