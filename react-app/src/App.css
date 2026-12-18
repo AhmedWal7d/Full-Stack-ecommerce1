@@ -1865,6 +1865,20 @@ button.raya-nav-icon:hover {
   animation: raya-fade-in 0.2s ease both;
 }
 
+/* Navbar drawer backdrop: hidden until the drawer opens (the rule above stays
+   visible-on-render for the listing filter drawer, which mounts it on demand). */
+.raya-drawer-backdrop--nav {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+
+.raya-drawer-backdrop--nav.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  animation: raya-fade-in 0.2s ease both;
+}
+
 @keyframes raya-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }

@@ -377,7 +377,7 @@ export function RayaNavbar() {
       </div>
 
       <div
-        className={`raya-drawer-backdrop ${drawerOpen ? 'is-open' : ''}`}
+        className={`raya-drawer-backdrop raya-drawer-backdrop--nav ${drawerOpen ? 'is-open' : ''}`}
         onClick={closeDrawer}
         aria-hidden={!drawerOpen}
       />
