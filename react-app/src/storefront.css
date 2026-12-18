@@ -1355,3 +1355,127 @@ html[dir='ltr'] .dk-banner::after {
   color: var(--dk-teal);
   background: var(--dk-teal-soft);
 }
+
+/* ——— header search + suggestions ——— */
+.dk-search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 620px;
+}
+
+.dk-search__clear {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: #e7dfd2;
+  color: #4b5f68;
+  display: grid;
+  place-items: center;
+}
+
+.dk-search__clear:hover {
+  background: var(--dk-teal);
+  color: #fff;
+}
+
+.dk-suggest {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 8px);
+  background: #fff;
+  border: 1px solid var(--dk-line);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(15, 36, 48, 0.16);
+  padding: 0.4rem;
+  z-index: 60;
+  max-height: min(70vh, 460px);
+  overflow-y: auto;
+}
+
+.dk-suggest__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dk-suggest__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.55rem;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  text-align: start;
+}
+
+.dk-suggest__item.is-active,
+.dk-suggest__item:hover {
+  background: var(--dk-teal-soft);
+}
+
+.dk-suggest__thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #fbf8f3;
+  flex-shrink: 0;
+}
+
+.dk-suggest__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--dk-sand);
+  color: var(--dk-teal);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dk-suggest__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dk-suggest__title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--dk-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dk-suggest__meta {
+  font-size: 0.74rem;
+  color: var(--dk-muted);
+}
+
+.dk-suggest__empty {
+  padding: 0.7rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--dk-muted);
+  text-align: center;
+}
+
+.dk-suggest__all {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--dk-line);
+  background: transparent;
+  padding: 0.55rem;
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--dk-teal);
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faBars,
@@ -7,7 +7,6 @@ import {
   faChevronDown,
   faGlobe,
   faHeart,
-  faMagnifyingGlass,
   faUser,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
@@ -22,11 +21,11 @@ import { msg } from '../../i18n/translations'
 import { fetchWebCategories } from '../../api/fetchCatalog'
 import type { WebStoreCategory } from '../../types/catalog'
 import { Logo } from '../brand/Logo'
+import { SearchBox } from './SearchBox'
 
 export function StoreHeader() {
   const { lang, setLang } = useLang()
   const navigate = useNavigate()
-  const { pathname, search } = useLocation()
   const { isAuthenticated, logout } = useAuth()
   const { itemCount } = useCart()
   const { itemCount: favCount } = useFavorites()
@@ -37,13 +36,7 @@ export function StoreHeader() {
   const [stuck, setStuck] = useState(false)
   const [catOpen, setCatOpen] = useState(false)
   const [cats, setCats] = useState<WebStoreCategory[]>([])
-  const [term, setTerm] = useState('')
 
-  useEffect(() => {
-    if (!pathname.endsWith('/search')) return
-    const q = new URLSearchParams(search).get('q')
-    if (q) setTerm(q)
-  }, [pathname, search])
   const catRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -90,17 +83,6 @@ export function StoreHeader() {
     }
   }, [drawerOpen])
 
-  const submitSearch = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault()
-      const q = term.trim()
-      if (q.length < 2) return
-      navigate(pathWithLang(`/search?q=${encodeURIComponent(q)}`, lang))
-      setDrawerOpen(false)
-    },
-    [term, navigate, lang],
-  )
-
   const onLogout = useCallback(() => {
     logout()
     setDrawerOpen(false)
@@ -143,16 +125,7 @@ export function StoreHeader() {
             <Logo />
           </NavLink>
 
-          <form className="dk-search d-none d-md-block" onSubmit={submitSearch} role="search">
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="dk-search__icon" />
-            <input
-              type="search"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder={lang === 'ar' ? 'دوّر على منتج، ماركة، أو تصنيف…' : 'Search products, brands, categories…'}
-              aria-label={lang === 'ar' ? 'بحث' : 'Search'}
-            />
-          </form>
+          <SearchBox lang={lang} className="d-none d-md-block" />
 
           <div className="dk-actions">
             <button
@@ -283,16 +256,7 @@ export function StoreHeader() {
         </div>
 
         <div className="dk-shell d-md-none pb-2">
-          <form className="dk-search" onSubmit={submitSearch} role="search">
-            <FontAwesomeIcon icon={faMagnifyingGlass} className="dk-search__icon" />
-            <input
-              type="search"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder={lang === 'ar' ? 'دوّر على منتج…' : 'Search…'}
-              aria-label={lang === 'ar' ? 'بحث' : 'Search'}
-            />
-          </form>
+          <SearchBox lang={lang} placeholder={lang === 'ar' ? 'دوّر على منتج…' : 'Search…'} />
         </div>
       </header>
 
