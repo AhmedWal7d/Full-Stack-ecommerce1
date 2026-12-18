@@ -25,6 +25,14 @@ function withLang(path: string, lang: Lang): string {
   return `${apiBase()}${path}${sep}lang=${lang}`
 }
 
+/** حدث عام يُطلق عند 401 حتى تخرج الواجهة لصفحة الدخول بدل عرض «تعذر تحميل البيانات» في كل صفحة. */
+export const ADMIN_UNAUTHORIZED_EVENT = 'dk-admin-unauthorized'
+
+export function onAdminUnauthorized(handler: () => void): () => void {
+  window.addEventListener(ADMIN_UNAUTHORIZED_EVENT, handler)
+  return () => window.removeEventListener(ADMIN_UNAUTHORIZED_EVENT, handler)
+}
+
 export class AdminApiError extends Error {
   readonly status: number
   readonly body: unknown
@@ -76,6 +84,14 @@ async function adminRequest<T>(
   const res = await fetch(withLang(path, lang), init)
   const parsed: unknown = res.status === 204 ? undefined : await parseBody(res)
   if (!res.ok) {
+    if (res.status === 401) {
+      try {
+        localStorage.removeItem('raya_auth_token')
+      } catch {
+        /* ignore */
+      }
+      window.dispatchEvent(new Event(ADMIN_UNAUTHORIZED_EVENT))
+    }
     throw new AdminApiError(getErrorMessage(parsed), res.status, parsed)
   }
   if (res.status === 204) {

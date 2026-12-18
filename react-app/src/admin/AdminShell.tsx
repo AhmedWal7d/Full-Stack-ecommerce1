@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
@@ -18,6 +20,7 @@ import { useLang } from '../context/LangContext'
 import { pathWithLang } from '../routing/langLink'
 import { msg } from '../i18n/translations'
 import { AdminLangToggle } from './AdminLangToggle'
+import { onAdminUnauthorized } from '../api/adminApi'
 import { LogoMark } from '../components/brand/Logo'
 
 export function AdminShell() {
@@ -25,6 +28,17 @@ export function AdminShell() {
   const navigate = useNavigate()
   const { logout, profile } = useAuth()
   const t = msg(lang).admin
+
+  // 401 من أي نقطة إدارية: اخرج لصفحة الدخول برسالة قصيرة بدل «تعذر تحميل البيانات» في كل صفحة.
+  useEffect(() => {
+    return onAdminUnauthorized(() => {
+      logout()
+      toast.error(
+        lang === 'ar' ? 'انتهت الجلسة، سجّل الدخول من جديد.' : 'Your session ended. Please sign in again.',
+      )
+      navigate(pathWithLang('/admin/login', lang), { replace: true })
+    })
+  }, [logout, navigate, lang])
 
   const onLogout = () => {
     logout()
