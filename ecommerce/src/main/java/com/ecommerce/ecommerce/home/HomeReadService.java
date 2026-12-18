@@ -2,7 +2,6 @@ package com.ecommerce.ecommerce.home;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,63 +24,35 @@ public class HomeReadService {
 	private final MidBannerRepository midBannerRepository;
 	private final ProductRepository productRepository;
 
-	private final String chosenTitleAr;
-	private final String chosenTitleEn;
-	private final String chosenCtaAr;
-	private final String chosenCtaEn;
-	private final String chosenCtaHref;
+	/* عناوين الأشرطة مكتوبة هنا بدل application.properties لأن ملف الخصائص يُقرأ
+	 * بترميز ISO-8859-1 فتظهر العربية مشوّشة في الواجهة. */
+	private static final String CHOSEN_TITLE_AR = "اخترنا لك";
+	private static final String CHOSEN_TITLE_EN = "Chosen for you";
+	private static final String CHOSEN_CTA_AR = "عرض الكل";
+	private static final String CHOSEN_CTA_EN = "View all";
+	private static final String CHOSEN_CTA_HREF = "/c/home-decor";
 
-	private final String bestTitleAr;
-	private final String bestTitleEn;
-	private final String bestCtaAr;
-	private final String bestCtaEn;
-	private final String bestCtaHref;
+	private static final String BEST_TITLE_AR = "أفضل العروض";
+	private static final String BEST_TITLE_EN = "Best offers";
+	private static final String BEST_CTA_AR = "كل العروض";
+	private static final String BEST_CTA_EN = "All deals";
+	private static final String BEST_CTA_HREF = "/c/offers";
 
-	private final String mostTitleAr;
-	private final String mostTitleEn;
-	private final String mostCtaAr;
-	private final String mostCtaEn;
-	private final String mostCtaHref;
+	private static final String MOST_TITLE_AR = "الأكثر طلباً";
+	private static final String MOST_TITLE_EN = "Most wanted";
+	private static final String MOST_CTA_AR = "عرض الكل";
+	private static final String MOST_CTA_EN = "View all";
+	private static final String MOST_CTA_HREF = "/c/electronics";
 
 	public HomeReadService(
 			HomeMainSlideRepository mainSlideRepository,
 			HomeCategoryTileRepository categoryTileRepository,
 			MidBannerRepository midBannerRepository,
-			ProductRepository productRepository,
-			@Value("${app.home.chosen-title-ar}") String chosenTitleAr,
-			@Value("${app.home.chosen-title-en}") String chosenTitleEn,
-			@Value("${app.home.chosen-cta-ar}") String chosenCtaAr,
-			@Value("${app.home.chosen-cta-en}") String chosenCtaEn,
-			@Value("${app.home.chosen-cta-href}") String chosenCtaHref,
-			@Value("${app.home.best-title-ar}") String bestTitleAr,
-			@Value("${app.home.best-title-en}") String bestTitleEn,
-			@Value("${app.home.best-cta-ar}") String bestCtaAr,
-			@Value("${app.home.best-cta-en}") String bestCtaEn,
-			@Value("${app.home.best-cta-href}") String bestCtaHref,
-			@Value("${app.home.most-title-ar}") String mostTitleAr,
-			@Value("${app.home.most-title-en}") String mostTitleEn,
-			@Value("${app.home.most-cta-ar}") String mostCtaAr,
-			@Value("${app.home.most-cta-en}") String mostCtaEn,
-			@Value("${app.home.most-cta-href}") String mostCtaHref) {
+			ProductRepository productRepository) {
 		this.mainSlideRepository = mainSlideRepository;
 		this.categoryTileRepository = categoryTileRepository;
 		this.midBannerRepository = midBannerRepository;
 		this.productRepository = productRepository;
-		this.chosenTitleAr = chosenTitleAr;
-		this.chosenTitleEn = chosenTitleEn;
-		this.chosenCtaAr = chosenCtaAr;
-		this.chosenCtaEn = chosenCtaEn;
-		this.chosenCtaHref = chosenCtaHref;
-		this.bestTitleAr = bestTitleAr;
-		this.bestTitleEn = bestTitleEn;
-		this.bestCtaAr = bestCtaAr;
-		this.bestCtaEn = bestCtaEn;
-		this.bestCtaHref = bestCtaHref;
-		this.mostTitleAr = mostTitleAr;
-		this.mostTitleEn = mostTitleEn;
-		this.mostCtaAr = mostCtaAr;
-		this.mostCtaEn = mostCtaEn;
-		this.mostCtaHref = mostCtaHref;
 	}
 
 	@Transactional(readOnly = true)
@@ -91,17 +62,17 @@ public class HomeReadService {
 		var featured = productRepository.findByFeaturedOnHomeTrueAndActiveTrueOrderByHomeSortOrderAsc().stream()
 				.map(HomeMapper::toChosenProduct)
 				.toList();
-		var chosen = new ChosenForYouResponse(chosenTitleAr, chosenTitleEn, chosenCtaAr, chosenCtaEn, chosenCtaHref, featured);
+		var chosen = new ChosenForYouResponse(CHOSEN_TITLE_AR, CHOSEN_TITLE_EN, CHOSEN_CTA_AR, CHOSEN_CTA_EN, CHOSEN_CTA_HREF, featured);
 
 		var bestProducts = productRepository.findActiveWithCategoryOrderByPriceAsc(PageRequest.of(0, RAIL_PAGE_SIZE)).stream()
 				.map(HomeMapper::toChosenProduct)
 				.toList();
-		var bestOffers = new ChosenForYouResponse(bestTitleAr, bestTitleEn, bestCtaAr, bestCtaEn, bestCtaHref, bestProducts);
+		var bestOffers = new ChosenForYouResponse(BEST_TITLE_AR, BEST_TITLE_EN, BEST_CTA_AR, BEST_CTA_EN, BEST_CTA_HREF, bestProducts);
 
 		var mostProducts = productRepository.findActiveWithCategoryOrderByRatingDesc(PageRequest.of(0, RAIL_PAGE_SIZE)).stream()
 				.map(HomeMapper::toChosenProduct)
 				.toList();
-		var mostWanted = new ChosenForYouResponse(mostTitleAr, mostTitleEn, mostCtaAr, mostCtaEn, mostCtaHref, mostProducts);
+		var mostWanted = new ChosenForYouResponse(MOST_TITLE_AR, MOST_TITLE_EN, MOST_CTA_AR, MOST_CTA_EN, MOST_CTA_HREF, mostProducts);
 
 		List<WebMidBannerDto> mids = midBannerRepository.findByActiveTrueOrderBySortOrderAsc().stream()
 				.map(HomeMapper::toWebMid)

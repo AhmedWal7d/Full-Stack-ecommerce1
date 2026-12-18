@@ -10,6 +10,7 @@ import { StoreStrip } from '../components/home/StoreStrip'
 import { TrustBar } from '../components/home/TrustBar'
 import type { HomeProduct } from '../types/home'
 import { msg } from '../i18n/translations'
+import { localized } from '../utils/localized'
 
 export function HomePage() {
   const { lang } = useLang()
@@ -103,7 +104,7 @@ export function HomePage() {
       <PromoBanners banners={data.midBanners} lang={lang} />
 
       <ProductRail
-        title={data.chosenForYou.sectionTitleAr ? pick(data.chosenForYou.sectionTitleAr, data.chosenForYou.sectionTitleEn, lang) : 'اخترنا لك'}
+        title={localized(data.chosenForYou.sectionTitleAr, data.chosenForYou.sectionTitleEn, lang) || 'اخترنا لك'}
         kicker={lang === 'ar' ? 'مختارة بعناية' : 'Handpicked'}
         ctaLabel={lang === 'ar' ? 'عرض الكل' : 'View all'}
         ctaHref={data.chosenForYou.ctaHref}
@@ -121,7 +122,7 @@ export function HomePage() {
       />
 
       <ProductRail
-        title={pick(data.bestOffers.sectionTitleAr, data.bestOffers.sectionTitleEn, lang)}
+        title={localized(data.bestOffers.sectionTitleAr, data.bestOffers.sectionTitleEn, lang) || 'أفضل العروض'}
         kicker={lang === 'ar' ? 'أفضل سعر' : 'Best price'}
         ctaLabel={lang === 'ar' ? 'عرض الكل' : 'View all'}
         ctaHref={data.bestOffers.ctaHref}
@@ -130,7 +131,7 @@ export function HomePage() {
       />
 
       <ProductRail
-        title={pick(data.mostWanted.sectionTitleAr, data.mostWanted.sectionTitleEn, lang)}
+        title={localized(data.mostWanted.sectionTitleAr, data.mostWanted.sectionTitleEn, lang) || 'الأكثر طلباً'}
         kicker={lang === 'ar' ? 'الأكثر طلباً' : 'Trending'}
         ctaLabel={lang === 'ar' ? 'عرض الكل' : 'View all'}
         ctaHref={data.mostWanted.ctaHref}
@@ -146,8 +147,4 @@ export function HomePage() {
 function discountOf(p: HomeProduct) {
   if (p.originalPrice <= 0) return 0
   return (p.originalPrice - p.currentPrice) / p.originalPrice
-}
-
-function pick(ar: string, en: string, lang: 'ar' | 'en') {
-  return lang === 'ar' ? ar || en : en || ar
 }
