@@ -645,6 +645,21 @@
   gap: 0.5rem;
 }
 
+.admin-login-top .admin-lang-toggle .btn {
+  --bs-btn-color: #43565e;
+  --bs-btn-border-color: #e2ddd3;
+  background: #fff;
+  font-size: 0.76rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 9px;
+}
+
+.admin-login-top .admin-lang-toggle .btn.active {
+  background: var(--dk-teal);
+  border-color: var(--dk-teal);
+  color: #fff;
+}
+
 .admin-login-brand {
   display: inline-flex;
   align-items: center;
