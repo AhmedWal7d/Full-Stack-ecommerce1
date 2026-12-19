@@ -22,7 +22,7 @@ const COPY = {
       'سؤال عن منتج، متابعة طلب، أو اقتراح يخلي دكان أحسن؟ اكتبلنا الرسالة وهتوصل لفريقنا مباشرة، ' +
       'وبنرد عليها بنفسنا — مش برد آلي.',
     cards: [
-      { icon: faPaperPlane, title: 'رسالة مباشرة', body: 'الفورم على إمين الشاشة هو أسرع طريقة توصلك بينا.' },
+      { icon: faPaperPlane, title: 'رسالة مباشرة', body: 'الفورم في نفس الصفحة دي هو أسرع طريقة توصلك بينا.' },
       { icon: faCircleQuestion, title: 'أسئلة شائعة', body: 'الشحن، الدفع، الإرجاع والتوصيل — كلهم تحت في نفس الصفحة.' },
       { icon: faUserShield, title: 'بياناتك في أمان', body: 'بنستخدم بياناتك للرد على رسالتك بس، ومش بنشاركها مع حد.' },
     ],
@@ -70,7 +70,7 @@ const COPY = {
       'A question about a product, an order update, or an idea to make Dakkan better? Write it here and it reaches ' +
       'our team directly — we answer ourselves, not with a bot.',
     cards: [
-      { icon: faPaperPlane, title: 'A direct message', body: 'The form beside this copy is the fastest way to reach us.' },
+      { icon: faPaperPlane, title: 'A direct message', body: 'The form on this page is the fastest way to reach us.' },
       { icon: faCircleQuestion, title: 'Common questions', body: 'Shipping, payment, returns and delivery are answered further down this page.' },
       { icon: faUserShield, title: 'Your data stays safe', body: 'We use your details only to reply, and never share them.' },
     ],

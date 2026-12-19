@@ -181,7 +181,7 @@ export function SiteFooter({ lang }: Props) {
       </div>
 
       <div className="raya-footer-bar text-center py-3 small">
-        {f?.copyrightLine ?? '\u00a9 Raya Shop'}
+        {f?.copyrightLine ?? '\u00a9 2026 - دكان | جميع الحقوق محفوظة'}
       </div>
     </footer>
   )
