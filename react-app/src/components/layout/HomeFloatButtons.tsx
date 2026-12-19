@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowUp, faComments } from '@fortawesome/free-solid-svg-icons'
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import type { Lang } from '../../types/home'
 import { msg } from '../../i18n/translations'
 
@@ -40,18 +40,7 @@ export function HomeFloatButtons({ lang }: Props) {
         </button>
       ) : null}
 
-      <button
-        type="button"
-        className="raya-fab raya-fab--chat btn rounded-circle shadow"
-        aria-label={t.chat}
-        onClick={() => {
-          window.alert(t.chatSoon)
-        }}
-      >
-        <FontAwesomeIcon icon={faComments} size="lg" />
-      </button>
 
- 
     </div>
   )
 }

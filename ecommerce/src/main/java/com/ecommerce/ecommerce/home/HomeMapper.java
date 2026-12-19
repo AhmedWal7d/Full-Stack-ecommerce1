@@ -50,6 +50,7 @@ public final class HomeMapper {
 				p.getSpecialBadgeEn(),
 				p.getImageUrl(),
 				p.getRating(),
+				p.getReviewCount(),
 				p.getTitleAr(),
 				p.getTitleEn(),
 				p.getCurrentPrice(),

@@ -39,6 +39,10 @@ public class Product {
 	@Column(name = "RATING", nullable = false)
 	private double rating = 5.0;
 
+	/** عدد المراجعات المعروض بجانب التقييم في بطاقة المنتج. */
+	@Column(name = "REVIEW_COUNT", nullable = false)
+	private int reviewCount = 0;
+
 	@Column(name = "TITLE_AR", nullable = false, length = 512)
 	private String titleAr;
 
@@ -134,6 +138,14 @@ public class Product {
 
 	public double getRating() {
 		return rating;
+	}
+
+	public int getReviewCount() {
+		return reviewCount;
+	}
+
+	public void setReviewCount(int reviewCount) {
+		this.reviewCount = reviewCount;
 	}
 
 	public void setRating(double rating) {

@@ -35,6 +35,8 @@ export interface HomeProduct {
   specialBadgeEn?: string
   imageUrl: string
   rating: number
+  /** عدد المراجعات المعروض بجانب التقييم */
+  reviewCount?: number
   titleAr: string
   titleEn: string
   currentPrice: number

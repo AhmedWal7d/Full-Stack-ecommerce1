@@ -38,6 +38,32 @@ export function StoreHeader() {
   const [cats, setCats] = useState<WebStoreCategory[]>([])
 
   const catRef = useRef<HTMLDivElement | null>(null)
+  const catCloseTimer = useRef<number | null>(null)
+
+  /** فتح قائمة التصنيفات فور مرور الماوس (أو الوصول بالكيبورد). */
+  const openCats = useCallback(() => {
+    if (catCloseTimer.current !== null) {
+      window.clearTimeout(catCloseTimer.current)
+      catCloseTimer.current = null
+    }
+    setCatOpen(true)
+  }, [])
+
+  /** إغلاق مؤجّل بسيط حتى لا تُقفل القائمة أثناء انتقال الماوس من الزر إليها. */
+  const scheduleCloseCats = useCallback(() => {
+    if (catCloseTimer.current !== null) window.clearTimeout(catCloseTimer.current)
+    catCloseTimer.current = window.setTimeout(() => {
+      catCloseTimer.current = null
+      setCatOpen(false)
+    }, 160)
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (catCloseTimer.current !== null) window.clearTimeout(catCloseTimer.current)
+    },
+    [],
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -190,12 +216,18 @@ export function StoreHeader() {
               الرئيسية
             </NavLink>
 
-            <div className="position-relative" ref={catRef}>
+            <div
+              className="position-relative dk-cat-trigger"
+              ref={catRef}
+              onMouseEnter={openCats}
+              onMouseLeave={scheduleCloseCats}
+            >
               <button
                 type="button"
                 className={`dk-navlink border-0 bg-transparent ${catOpen ? 'is-active' : ''}`}
                 aria-expanded={catOpen}
                 aria-haspopup="true"
+                onFocus={openCats}
                 onClick={() => setCatOpen((o) => !o)}
               >
                 التصنيفات

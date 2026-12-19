@@ -21,6 +21,7 @@ public record ChosenForYouProductDto(
 		String specialBadgeEn,
 		String imageUrl,
 		double rating,
+		int reviewCount,
 		String titleAr,
 		String titleEn,
 		BigDecimal currentPrice,

@@ -30,7 +30,6 @@ export function ProductCard({ product, lang }: Props) {
   const brand = localized(product.categoryTitleAr, product.categoryTitleEn, lang)
   const currency = localized(product.currencyAr, product.currencyEn, lang)
   const installment = localized(product.installmentSummaryAr, product.installmentSummaryEn, lang)
-  const promo = localized(product.promoFooterAr, product.promoFooterEn, lang)
   const discount = localized(product.discountPercentAr, product.discountPercentEn, lang)
   const specialBadge =
     product.specialBadgeAr && product.specialBadgeEn
@@ -83,6 +82,7 @@ export function ProductCard({ product, lang }: Props) {
         <Link to={to} className="dk-card__media-link" aria-label={title}>
           <img src={product.imageUrl} alt={title} loading="lazy" />
         </Link>
+
         <button
           type="button"
           className={`dk-card__wish ${heartOn ? 'is-on' : ''}`}
@@ -92,33 +92,52 @@ export function ProductCard({ product, lang }: Props) {
         >
           <FontAwesomeIcon icon={faHeart} />
         </button>
+
         {hasDiscount && discount ? <span className="dk-card__off">{discount}</span> : null}
+        {specialBadge ? <span className="dk-card__flag">{specialBadge}</span> : null}
       </div>
 
       <div className="dk-card__body">
-        <p className="dk-card__brand">{brand}</p>
         <Link to={to} className="dk-card__title">
           {title}
         </Link>
-        <div className="dk-card__rating">
-          <FontAwesomeIcon icon={faStar} />
-          <span>{product.rating.toFixed(1)}</span>
-          {specialBadge ? <span className="ms-auto dk-card__tagline">{specialBadge}</span> : null}
-        </div>
-        <div className="dk-card__price">
-          <span className="dk-card__now">
-            {product.currentPrice.toLocaleString(locale)} {currency}
+
+        <div className="dk-card__meta">
+          <span className="dk-card__rating">
+            <FontAwesomeIcon icon={faStar} />
+            {product.rating.toFixed(1)}
+            {product.reviewCount ? (
+              <span className="dk-card__reviews">
+                ({product.reviewCount.toLocaleString(locale)})
+              </span>
+            ) : null}
           </span>
-          {hasDiscount ? (
-            <span className="dk-card__was">{product.originalPrice.toLocaleString(locale)}</span>
-          ) : null}
+          <span className="dk-card__sep" aria-hidden />
+          <span className="dk-card__brand">{brand}</span>
         </div>
+
         {installment ? <p className="dk-card__install">{installment}</p> : null}
-        {!installment && promo ? <p className="dk-card__install">{promo}</p> : null}
-        <button type="button" className="dk-card__cart" onClick={handleAddToCart}>
-          <FontAwesomeIcon icon={faCartPlus} className="fa-xs" />
-          {tc.addToCart}
-        </button>
+
+        <div className="dk-card__foot">
+          <div className="dk-card__price">
+            <span className="dk-card__now">
+              {product.currentPrice.toLocaleString(locale)} <small>{currency}</small>
+            </span>
+            {hasDiscount ? (
+              <span className="dk-card__was">{product.originalPrice.toLocaleString(locale)}</span>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            className="dk-card__cart"
+            aria-label={`${tc.addToCart} — ${title}`}
+            title={tc.addToCart}
+            onClick={handleAddToCart}
+          >
+            <FontAwesomeIcon icon={faCartPlus} />
+          </button>
+        </div>
       </div>
     </article>
   )
