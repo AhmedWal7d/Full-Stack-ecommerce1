@@ -188,7 +188,7 @@
 }
 
 .dk-map-hint {
-  margin: auto 0 0;
+  margin: 0;
   font-size: 0.76rem;
   line-height: 1.6;
   color: var(--dk-muted);
