@@ -297,6 +297,14 @@ export function CairoMap({ lang }: { lang: Lang }) {
             </div>
             {copied === 'failed' ? <p className="dk-map-status">{t.copyFailed}</p> : null}
           </div>
+        ) : (
+          <div className="dk-map-store">
+            <span className="dk-map-store__label">{t.storeTitle}</span>
+            <strong className="dk-map-store__name">{t.storeAddress}</strong>
+            <span className="dk-map-store__hours">{t.storeHours}</span>
+          </div>
+        )}
+
         {results.length > 1 ? (
           <div className="dk-map-results">
             <span className="dk-map-results__title">{t.resultsTitle}</span>
@@ -319,14 +327,6 @@ export function CairoMap({ lang }: { lang: Lang }) {
             </ul>
           </div>
         ) : null}
-
-        ) : (
-          <div className="dk-map-store">
-            <span className="dk-map-store__label">{t.storeTitle}</span>
-            <strong className="dk-map-store__name">{t.storeAddress}</strong>
-            <span className="dk-map-store__hours">{t.storeHours}</span>
-          </div>
-        )}
 
         <p className="dk-map-hint">{t.hint}</p>
       </div>
