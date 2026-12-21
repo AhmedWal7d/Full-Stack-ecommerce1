@@ -4,7 +4,6 @@ import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 're
 import 'leaflet/dist/leaflet.css'
 import './map.css'
 import {
-  CAIRO_CENTER,
   GeocodeError,
   formatCoords,
   isAbortError,
@@ -14,21 +13,21 @@ import {
 } from '../../api/geocode'
 import type { Lang } from '../../types/home'
 
-/** The store's own pin, on 26 July St in Zamalek. */
-const STORE_POINT = { lat: 30.060351, lon: 31.221174 }
+/** The store's own pin, in the First Settlement (التجمع الأول). */
+const STORE_POINT = { lat: 30.063579, lon: 31.44719 }
 
 const TEXT = {
   ar: {
     searchLabel: 'اكتب عنوان في القاهرة',
-    placeholder: 'مثال: ٢٦ يوليو الزمالك',
+    placeholder: 'مثال: الحي الأول، التجمع الأول',
     search: 'اعرضه على الخريطة',
     searching: 'بندوّر…',
     suggestions: 'أو جرّب:',
     storeTitle: 'فرعنا',
-    storeAddress: '٢٦ شارع ٢٦ يوليو، الزمالك، القاهرة',
+    storeAddress: 'الحي الأول، التجمع الأول، القاهرة الجديدة',
     storeHours: 'من ١٠ الصبح لـ ١٠ بالليل، السبت–الخميس',
     showStore: 'اعرض الفرع على الخريطة',
-    storePin: 'فرع دكان — ٢٦ يوليو، الزمالك',
+    storePin: 'فرع دكان — التجمع الأول',
     pickedTitle: 'النقطة اللي اخترتها',
     resultsTitle: 'نتايج البحث',
     empty: 'مفيش نتايج للعنوان ده جوه القاهرة. جرّب تكتب الشارع مع الحي أو المنطقة.',
@@ -46,15 +45,15 @@ const TEXT = {
   },
   en: {
     searchLabel: 'Type a Cairo address',
-    placeholder: 'e.g. 26 July St, Zamalek',
+    placeholder: 'e.g. First Settlement, New Cairo',
     search: 'Show it on the map',
     searching: 'Searching…',
     suggestions: 'Or try:',
     storeTitle: 'Our branch',
-    storeAddress: '26, 26 July St, Zamalek, Cairo',
+    storeAddress: 'First district, First Settlement, New Cairo',
     storeHours: '10am to 10pm, Saturday to Thursday',
     showStore: 'Show the branch on the map',
-    storePin: 'Dakkan store — 26 July St, Zamalek',
+    storePin: 'Dakkan store — First Settlement',
     pickedTitle: 'The point you picked',
     resultsTitle: 'Search results',
     empty: 'Nothing in Cairo matches that address. Try the street plus the district.',
@@ -334,8 +333,8 @@ export function CairoMap({ lang }: { lang: Lang }) {
       <div className="dk-map-canvas">
         {tilesFailed ? <p className="dk-map-tiles-error">{t.tilesFailed}</p> : null}
         <MapContainer
-          center={CAIRO_CENTER}
-          zoom={12}
+          center={[STORE_POINT.lat, STORE_POINT.lon]}
+          zoom={13}
           scrollWheelZoom={false}
           className="dk-map-leaflet"
           aria-label={t.mapLabel}

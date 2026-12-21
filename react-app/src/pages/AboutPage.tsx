@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -15,6 +15,10 @@ import { useLang } from '../context/LangContext'
 import { pathWithLang } from '../routing/langLink'
 import { msg } from '../i18n/translations'
 import type { WebAboutResponse } from '../types/site'
+
+// Leaflet and its CSS are ~160 KB, so the map is split into its own chunk and
+// only downloaded when this page asks for it.
+const CairoMap = lazy(() => import('../components/map/CairoMap').then((m) => ({ default: m.CairoMap })))
 
 const COPY = {
   ar: {
@@ -46,6 +50,12 @@ const COPY = {
       { icon: faRotateLeft, title: 'إرجاع ١٤ يوم', body: 'لو المنتج مش مناسب، رجّعه خلال ١٤ يوم من الاستلام.' },
       { icon: faHeadset, title: 'دعم بيرد', body: 'رسالة واحدة على فورم التواصل وبنرد عليك بنفسنا.' },
     ],
+    mapKicker: 'مكاننا على الخريطة',
+    mapTitle: 'فرعنا في التجمع الأول',
+    mapLead:
+      'وعلى نفس الخريطة تقدر تشوف أي عنوان في القاهرة: اكتب الشارع أو المنطقة، أو دوس على أي نقطة، ' +
+      'وهتظهرلك إحداثياتها وتقدر تنسخها أو تفتحها في خرائط جوجل.',
+    mapLoading: 'بنحمّل الخريطة…',
     ctaTitle: 'عندك سؤال قبل ما تشتري؟',
     ctaBody: 'ابعتلنا رسالة، أو بص على الأسئلة الشائعة — أغلب اللي بيسأل عنه الناس مكتوب هناك.',
     ctaContact: 'تواصل معانا',
@@ -80,6 +90,12 @@ const COPY = {
       { icon: faRotateLeft, title: '14-day returns', body: 'Not right for you? Send it back within 14 days.' },
       { icon: faHeadset, title: 'Support that answers', body: 'One message through the contact form and we reply ourselves.' },
     ],
+    mapKicker: 'Find us',
+    mapTitle: 'Our branch in the First Settlement',
+    mapLead:
+      'The same map shows any Cairo address too: type a street or district, or click any point, and you will ' +
+      'see its coordinates, copy them, or open the point in Google Maps.',
+    mapLoading: 'Loading the map…',
     ctaTitle: 'A question before you buy?',
     ctaBody: 'Send us a message, or read the FAQ — most of what people ask is answered there.',
     ctaContact: 'Contact us',
@@ -190,6 +206,28 @@ export function AboutPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="dk-section">
+        <div className="dk-shell">
+          <div className="dk-section__head">
+            <div className="dk-section__titles">
+              <span className="dk-section__kicker">{t.mapKicker}</span>
+              <h2 className="dk-section__title">{t.mapTitle}</h2>
+            </div>
+          </div>
+          <p className="dk-map-lead">{t.mapLead}</p>
+
+          <Suspense
+            fallback={
+              <div className="dk-map-card dk-map-card--loading">
+                <p className="dk-map-status">{t.mapLoading}</p>
+              </div>
+            }
+          >
+            <CairoMap lang={lang} />
+          </Suspense>
         </div>
       </section>
 

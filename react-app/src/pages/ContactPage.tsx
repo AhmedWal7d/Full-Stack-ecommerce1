@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -13,10 +13,6 @@ import { useLang } from '../context/LangContext'
 import { msg } from '../i18n/translations'
 import { pathWithLang } from '../routing/langLink'
 import { toast } from 'sonner'
-
-// Leaflet and its CSS are ~150 KB, so the map is split into its own chunk and
-// only downloaded when the contact page asks for it.
-const CairoMap = lazy(() => import('../components/map/CairoMap').then((m) => ({ default: m.CairoMap })))
 
 const COPY = {
   ar: {
@@ -66,12 +62,6 @@ const COPY = {
       },
     ],
     backToStore: 'رجوع للمتجر',
-    mapKicker: 'على الخريطة',
-    mapTitle: 'شوف أي عنوان في القاهرة على الخريطة',
-    mapLead:
-      'اكتب اسم الشارع أو المنطقة، أو دوس على أي نقطة في الخريطة، وهتظهرلك المكان وإحداثياته، ' +
-      'وتقدر تنسخ الإحداثيات أو تفتحها في خرائط جوجل.',
-    mapLoading: 'بنحمّل الخريطة…',
   },
   en: {
     kicker: 'Contact us',
@@ -120,12 +110,6 @@ const COPY = {
       },
     ],
     backToStore: 'Back to the store',
-    mapKicker: 'On the map',
-    mapTitle: 'See any Cairo address on the map',
-    mapLead:
-      'Type a street or district, or click any point on the map, and you will see the place and its coordinates. ' +
-      'Copy them, or open the point in Google Maps.',
-    mapLoading: 'Loading the map…',
   },
 } as const
 
@@ -283,28 +267,6 @@ export function ContactPage() {
               {sent ? <p className="dk-form-card__done">{t.successNote}</p> : null}
             </form>
           </div>
-        </div>
-      </section>
-
-      <section className="dk-section">
-        <div className="dk-shell">
-          <div className="dk-section__head">
-            <div className="dk-section__titles">
-              <span className="dk-section__kicker">{t.mapKicker}</span>
-              <h2 className="dk-section__title">{t.mapTitle}</h2>
-            </div>
-          </div>
-          <p className="dk-contact__lead">{t.mapLead}</p>
-
-          <Suspense
-            fallback={
-              <div className="dk-map-card dk-map-card--loading">
-                <p className="dk-map-status">{t.mapLoading}</p>
-              </div>
-            }
-          >
-            <CairoMap lang={lang} />
-          </Suspense>
         </div>
       </section>
 
