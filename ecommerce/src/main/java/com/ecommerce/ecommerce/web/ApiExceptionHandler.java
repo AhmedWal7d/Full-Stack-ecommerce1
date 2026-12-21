@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -216,6 +217,17 @@ public class ApiExceptionHandler {
 						Messages.DATABASE,
 						request,
 						List.of(safe)));
+	}
+
+	@ExceptionHandler(ResponseStatusException.class)
+	public ResponseEntity<ApiErrorResponse> handleResponseStatus(ResponseStatusException ex, HttpServletRequest request) {
+		HttpStatus resolved = HttpStatus.resolve(ex.getStatusCode().value());
+		if (resolved == null) {
+			resolved = HttpStatus.INTERNAL_SERVER_ERROR;
+		}
+		String code = ex.getReason() != null ? ex.getReason() : resolved.getReasonPhrase();
+		return ResponseEntity.status(resolved)
+				.body(new ApiErrorResponse(resolved.value(), code, code, null));
 	}
 
 	@ExceptionHandler(Exception.class)

@@ -58,7 +58,9 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
                 "/api/web/products",
                 "/api/web/products/facets",
                 "/api/web/products/slug/**",
-                "/api/web/search"
+                "/api/web/search",
+                "/api/web/geocode/search",
+                "/api/web/geocode/reverse"
             ).permitAll()
 
             .requestMatchers(HttpMethod.POST, "/api/web/contact").permitAll()
