@@ -1,0 +1,363 @@
+/* دكان — Cairo map card (Leaflet + OpenStreetMap tiles) */
+
+.dk-map-card {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  background: #fff;
+  border: 1px solid var(--dk-line);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(15, 36, 48, 0.07);
+}
+
+.dk-map-card__side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: clamp(1.1rem, 2.4vw, 1.8rem);
+  background: linear-gradient(180deg, #fff 0%, var(--dk-sand) 100%);
+}
+
+.dk-map-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.dk-map-search__label {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--dk-ink);
+}
+
+.dk-map-search__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.dk-map-search__row .form-control {
+  border: 1px solid var(--dk-line);
+  border-radius: 999px;
+  padding: 0.7rem 1.1rem;
+  background: #fff;
+}
+
+.dk-map-search__row .form-control:focus {
+  border-color: var(--dk-teal);
+  box-shadow: 0 0 0 0.2rem rgba(18, 85, 107, 0.12);
+}
+
+.dk-map-search__row .dk-btn-primary {
+  white-space: nowrap;
+  padding: 0.7rem 1.25rem;
+  font-size: 0.9rem;
+  box-shadow: none;
+}
+
+.dk-map-search__row .dk-btn-primary:disabled {
+  opacity: 0.65;
+  transform: none;
+  cursor: progress;
+}
+
+.dk-map-status {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dk-red);
+}
+
+.dk-map-status--info {
+  color: var(--dk-ink);
+  background: var(--dk-sand-deep);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+  font-weight: 600;
+}
+
+.dk-map-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.dk-map-results__title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dk-muted);
+}
+
+.dk-map-results__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dk-map-results__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  width: 100%;
+  text-align: start;
+  border: 1px solid var(--dk-line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 0.5rem 0.7rem;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dk-map-results__item strong {
+  font-size: 0.88rem;
+  color: var(--dk-ink);
+}
+
+.dk-map-results__item span {
+  font-size: 0.74rem;
+  color: var(--dk-muted);
+  line-height: 1.35;
+}
+
+.dk-map-results__item:hover,
+.dk-map-results__item.is-active {
+  border-color: var(--dk-teal);
+  background: var(--dk-teal-soft);
+}
+
+.dk-map-picked {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid var(--dk-line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 0.85rem 0.95rem;
+}
+
+.dk-map-picked__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dk-muted);
+}
+
+.dk-map-picked__name {
+  font-size: 0.95rem;
+  color: var(--dk-ink);
+}
+
+.dk-map-picked__address {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--dk-muted);
+}
+
+.dk-map-picked__coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  color: var(--dk-teal);
+  background: var(--dk-teal-soft);
+  border-radius: 8px;
+  padding: 0.25rem 0.5rem;
+  align-self: flex-start;
+  direction: ltr;
+}
+
+.dk-map-picked__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.dk-map-picked__actions .dk-btn-ghost {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.dk-map-hint {
+  margin: auto 0 0;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--dk-muted);
+}
+
+.dk-map-canvas {
+  position: relative;
+  height: clamp(380px, 54vh, 520px);
+  background: var(--dk-teal-soft);
+}
+
+.dk-map-leaflet {
+  width: 100%;
+  height: 100%;
+  direction: ltr;
+  font-family: var(--raya-font);
+  z-index: 0;
+}
+
+.dk-map-tiles-error {
+  position: absolute;
+  z-index: 500;
+  inset-inline: 0.75rem;
+  top: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(208, 69, 59, 0.95);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Pins are divIcons: HTML + CSS, so no marker image path can break in the build. */
+.dk-pin {
+  background: transparent;
+  border: 0;
+}
+
+.dk-pin span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 6px 14px rgba(15, 36, 48, 0.32);
+}
+
+.dk-pin--store span {
+  background: var(--dk-teal);
+}
+
+.dk-pin--picked span {
+  background: var(--dk-amber);
+}
+
+.dk-map-leaflet .leaflet-popup-content {
+  margin: 0.6rem 0.8rem;
+  font-family: var(--raya-font);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--dk-ink);
+}
+
+.dk-map-leaflet .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.dk-map-leaflet .leaflet-control-zoom a {
+  color: var(--dk-teal);
+}
+
+@media (max-width: 900px) {
+  .dk-map-card {
+    grid-template-columns: 1fr;
+  }
+
+  .dk-map-canvas {
+    height: 360px;
+  }
+}
+
+.dk-contact__lead {
+  margin: 0 0 1.1rem;
+  max-width: 62ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--dk-muted);
+}
+
+.dk-map-card--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.dk-map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dk-map-chips__label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--dk-muted);
+}
+
+.dk-map-chips__chip {
+  border: 1px solid var(--dk-line);
+  background: #fff;
+  color: var(--dk-ink);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.dk-map-chips__chip:hover {
+  border-color: var(--dk-teal);
+  color: var(--dk-teal);
+}
+
+.dk-map-store {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px dashed var(--dk-line);
+  border-radius: 16px;
+  background: #fff;
+  padding: 0.85rem 0.95rem;
+}
+
+.dk-map-store__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dk-muted);
+}
+
+.dk-map-store__name {
+  font-size: 0.9rem;
+  color: var(--dk-ink);
+}
+
+.dk-map-store__hours {
+  font-size: 0.78rem;
+  color: var(--dk-muted);
+}
+
+.dk-map-store .dk-btn-ghost {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+@media (min-width: 901px) {
+  .dk-map-card__side {
+    max-height: clamp(380px, 54vh, 520px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dk-line) transparent;
+  }
+}
+
+.dk-map-chips__chip--store {
+  border-style: dashed;
+  color: var(--dk-teal);
+}
