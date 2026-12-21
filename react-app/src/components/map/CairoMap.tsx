@@ -273,29 +273,6 @@ export function CairoMap({ lang }: { lang: Lang }) {
           </p>
         ) : null}
 
-        {results.length > 1 ? (
-          <div className="dk-map-results">
-            <span className="dk-map-results__title">{t.resultsTitle}</span>
-            <ul className="dk-map-results__list">
-              {results.map((place) => (
-                <li key={place.id}>
-                  <button
-                    type="button"
-                    className={`dk-map-results__item${picked?.id === place.id ? ' is-active' : ''}`}
-                    onClick={() => {
-                      setPicked(place)
-                      setFocus({ lat: place.lat, lon: place.lon, zoom: 16 })
-                    }}
-                  >
-                    <strong>{place.title}</strong>
-                    <span>{place.label}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
         {picked ? (
           <div className="dk-map-picked">
             <span className="dk-map-picked__label">{t.coords}</span>
@@ -320,6 +297,29 @@ export function CairoMap({ lang }: { lang: Lang }) {
             </div>
             {copied === 'failed' ? <p className="dk-map-status">{t.copyFailed}</p> : null}
           </div>
+        {results.length > 1 ? (
+          <div className="dk-map-results">
+            <span className="dk-map-results__title">{t.resultsTitle}</span>
+            <ul className="dk-map-results__list">
+              {results.map((place) => (
+                <li key={place.id}>
+                  <button
+                    type="button"
+                    className={`dk-map-results__item${picked?.id === place.id ? ' is-active' : ''}`}
+                    onClick={() => {
+                      setPicked(place)
+                      setFocus({ lat: place.lat, lon: place.lon, zoom: 16 })
+                    }}
+                  >
+                    <strong>{place.title}</strong>
+                    <span>{place.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         ) : (
           <div className="dk-map-store">
             <span className="dk-map-store__label">{t.storeTitle}</span>

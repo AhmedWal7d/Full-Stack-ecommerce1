@@ -97,6 +97,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  max-height: 132px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dk-line) transparent;
 }
 
 .dk-map-results__item {
@@ -192,7 +196,7 @@
 
 .dk-map-canvas {
   position: relative;
-  height: clamp(380px, 54vh, 520px);
+  height: clamp(380px, 56vh, 560px);
   background: var(--dk-teal-soft);
 }
 
@@ -350,7 +354,7 @@
 
 @media (min-width: 901px) {
   .dk-map-card__side {
-    max-height: clamp(380px, 54vh, 520px);
+    max-height: clamp(380px, 56vh, 560px);
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--dk-line) transparent;
