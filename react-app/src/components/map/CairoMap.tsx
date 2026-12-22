@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import L from 'leaflet'
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import './map.css'
 import {
@@ -13,21 +13,26 @@ import {
 } from '../../api/geocode'
 import type { Lang } from '../../types/home'
 
-/** The store's own pin, in the First Settlement (التجمع الأول). */
-const STORE_POINT = { lat: 30.063579, lon: 31.44719 }
+/**
+ * The store's own pin, at City Stars in Nasr City (سيتي ستارز، مدينة نصر).
+ * The coordinates are the ones Nominatim returns for "City Stars Mall, Nasr City, Cairo"
+ * (OSM shop=mall), so the pin and the written address below describe the same place.
+ */
+const STORE_POINT = { lat: 30.0732681, lon: 31.3458693 }
 
 const TEXT = {
   ar: {
     searchLabel: 'اكتب عنوان في القاهرة',
-    placeholder: 'مثال: التجمع الأول',
+    placeholder: 'مثال: مدينة نصر',
     search: 'اعرضه على الخريطة',
     searching: 'بندوّر…',
     suggestions: 'أو جرّب:',
     storeTitle: 'فرعنا',
-    storeAddress: 'التجمع الأول، القاهرة الجديدة',
+    storeAddress: 'سيتي ستارز، مدينة نصر، القاهرة',
     storeHours: 'من ١٠ الصبح لـ ١٠ بالليل، السبت–الخميس',
     showStore: 'اعرض الفرع على الخريطة',
-    storePin: 'فرع دكان — التجمع الأول',
+    storePin: 'فرع دكان — سيتي ستارز، مدينة نصر',
+    storeLabel: 'دكان — سيتي ستارز، مدينة نصر',
     pickedTitle: 'النقطة اللي اخترتها',
     resultsTitle: 'نتايج البحث',
     empty: 'مفيش نتايج للعنوان ده جوه القاهرة. جرّب تكتب الشارع مع الحي أو المنطقة.',
@@ -45,15 +50,16 @@ const TEXT = {
   },
   en: {
     searchLabel: 'Type a Cairo address',
-    placeholder: 'e.g. First Settlement',
+    placeholder: 'e.g. Nasr City',
     search: 'Show it on the map',
     searching: 'Searching…',
     suggestions: 'Or try:',
     storeTitle: 'Our branch',
-    storeAddress: 'First Settlement, New Cairo',
+    storeAddress: 'City Stars, Nasr City, Cairo',
     storeHours: '10am to 10pm, Saturday to Thursday',
     showStore: 'Show the branch on the map',
-    storePin: 'Dakkan store — First Settlement',
+    storePin: 'Dakkan store — City Stars, Nasr City',
+    storeLabel: 'Dakkan — City Stars, Nasr City',
     pickedTitle: 'The point you picked',
     resultsTitle: 'Search results',
     empty: 'Nothing in Cairo matches that address. Try the street plus the district.',
@@ -72,8 +78,8 @@ const TEXT = {
 } as const
 
 const SUGGESTIONS = {
-  ar: ['وسط البلد', 'مدينة نصر', 'المعادي', 'التجمع الخامس'],
-  en: ['Downtown', 'Nasr City', 'Maadi', 'Fifth Settlement'],
+  ar: ['وسط البلد', 'مدينة نصر', 'المعادي', 'سيتي ستارز'],
+  en: ['Downtown', 'Nasr City', 'Maadi', 'City Stars'],
 } as const
 
 type Status = 'idle' | 'loading' | 'done' | 'empty' | 'error' | 'rate'
@@ -206,7 +212,7 @@ export function CairoMap({ lang }: { lang: Lang }) {
     setPicked(null)
     setResults([])
     setStatus('idle')
-    setFocus({ lat: STORE_POINT.lat, lon: STORE_POINT.lon, zoom: 15 })
+    setFocus({ lat: STORE_POINT.lat, lon: STORE_POINT.lon, zoom: 16 })
   }
 
   const statusText =
@@ -334,7 +340,7 @@ export function CairoMap({ lang }: { lang: Lang }) {
         {tilesFailed ? <p className="dk-map-tiles-error">{t.tilesFailed}</p> : null}
         <MapContainer
           center={[STORE_POINT.lat, STORE_POINT.lon]}
-          zoom={13}
+          zoom={14}
           scrollWheelZoom={false}
           className="dk-map-leaflet"
           aria-label={t.mapLabel}
@@ -349,6 +355,18 @@ export function CairoMap({ lang }: { lang: Lang }) {
           <FlyTo target={focus} />
 
           <Marker position={[STORE_POINT.lat, STORE_POINT.lon]} icon={STORE_ICON}>
+            {/* Permanent label on the pin: the place is written on the map itself, not only in the side card. */}
+            <Tooltip
+              permanent
+              direction="top"
+              offset={[0, -24]}
+              opacity={1}
+              className="dk-pin-label"
+            >
+              <span dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+                {t.storeLabel}
+              </span>
+            </Tooltip>
             <Popup>
               <div dir={lang === 'ar' ? 'rtl' : 'ltr'}>{t.storePin}</div>
             </Popup>

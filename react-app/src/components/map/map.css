@@ -246,6 +246,30 @@
   background: var(--dk-amber);
 }
 
+/* Permanent label on the store pin: the chosen place is written on the map itself. */
+.dk-map-leaflet .leaflet-tooltip.dk-pin-label {
+  background: #fff;
+  border: 1px solid var(--dk-teal);
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  font-family: var(--raya-font);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--dk-teal);
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(15, 36, 48, 0.18);
+  /* Read as Arabic: the label keeps RTL text order even inside the LTR map canvas. */
+  direction: rtl;
+  unicode-bidi: isolate;
+  /* Never swallow a map click meant for the address picker. */
+  pointer-events: none;
+}
+
+.dk-map-leaflet .leaflet-tooltip-top.dk-pin-label::before {
+  border-top-color: var(--dk-teal);
+}
+
 .dk-map-leaflet .leaflet-popup-content {
   margin: 0.6rem 0.8rem;
   font-family: var(--raya-font);

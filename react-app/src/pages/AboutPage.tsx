@@ -51,7 +51,7 @@ const COPY = {
       { icon: faHeadset, title: 'دعم بيرد', body: 'رسالة واحدة على فورم التواصل وبنرد عليك بنفسنا.' },
     ],
     mapKicker: 'مكاننا على الخريطة',
-    mapTitle: 'فرعنا في التجمع الأول',
+    mapTitle: 'فرعنا في سيتي ستارز، مدينة نصر',
     mapLead:
       'وعلى نفس الخريطة تقدر تشوف أي عنوان في القاهرة: اكتب الشارع أو المنطقة، أو دوس على أي نقطة، ' +
       'وهتظهرلك إحداثياتها وتقدر تنسخها أو تفتحها في خرائط جوجل.',
@@ -91,7 +91,7 @@ const COPY = {
       { icon: faHeadset, title: 'Support that answers', body: 'One message through the contact form and we reply ourselves.' },
     ],
     mapKicker: 'Find us',
-    mapTitle: 'Our branch in the First Settlement',
+    mapTitle: 'Our branch at City Stars, Nasr City',
     mapLead:
       'The same map shows any Cairo address too: type a street or district, or click any point, and you will ' +
       'see its coordinates, copy them, or open the point in Google Maps.',
