@@ -340,7 +340,7 @@ export function CairoMap({ lang }: { lang: Lang }) {
         {tilesFailed ? <p className="dk-map-tiles-error">{t.tilesFailed}</p> : null}
         <MapContainer
           center={[STORE_POINT.lat, STORE_POINT.lon]}
-          zoom={14}
+          zoom={15}
           scrollWheelZoom={false}
           className="dk-map-leaflet"
           aria-label={t.mapLabel}
