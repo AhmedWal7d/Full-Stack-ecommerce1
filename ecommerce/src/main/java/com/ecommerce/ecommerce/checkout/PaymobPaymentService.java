@@ -215,7 +215,7 @@ public class PaymobPaymentService {
 		String received = trim(params.get("hmac"));
 		StringBuilder payload = new StringBuilder();
 		for (String field : RESPONSE_HMAC_FIELDS) {
-			payload.append(trim(params.get(field)));
+			payload.append("order_id".equals(field) ? firstNonEmpty(params.get("order_id"), params.get("order")) : trim(params.get(field)));
 		}
 		String expected;
 		try {
@@ -227,7 +227,7 @@ public class PaymobPaymentService {
 		if (received.isEmpty() || !constantTimeEquals(expected, received)) {
 			throw new PaymentGatewayException("The gateway signature did not verify");
 		}
-		long gatewayOrderId = parseLong(trim(params.get("order_id")));
+		long gatewayOrderId = parseLong(firstNonEmpty(params.get("order_id"), params.get("order")));
 		if (order.getPaymobOrderId() != null && gatewayOrderId != order.getPaymobOrderId()) {
 			throw new PaymentGatewayException("The gateway order does not match this order");
 		}
@@ -291,6 +291,10 @@ public class PaymobPaymentService {
 			return;
 		}
 		PaymentOrder order = found.get();
+		if (obj.path("pending").asBoolean(false)) {
+			log.info("Paymob callback for {} is still pending; waiting for the final result", order.getReference());
+			return;
+		}
 		boolean success = obj.path("success").asBoolean(false);
 		long transactionId = obj.path("id").asLong(0L);
 		applyResult(order, success, transactionId, obj.path("data").path("message").asText(""));
@@ -418,6 +422,11 @@ public class PaymobPaymentService {
 		mac.init(new SecretKeySpec(hmacSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA512"));
 		byte[] digest = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
 		return HexFormat.of().formatHex(digest);
+	}
+
+	private static String firstNonEmpty(String a, String b) {
+		String first = trim(a);
+		return first.isEmpty() ? trim(b) : first;
 	}
 
 	private static long parseLong(String value) {
