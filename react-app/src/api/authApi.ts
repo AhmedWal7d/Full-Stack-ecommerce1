@@ -138,6 +138,27 @@ export async function apiResetPassword(
   })
 }
 
+/** Public OAuth client id for Google Sign-In, or null when the API has none configured. */
+export async function fetchGoogleClientId(): Promise<string | null> {
+  try {
+    const res = await fetch(`${apiBase()}/api/auth/google/config`)
+    if (!res.ok) return null
+    const body = (await res.json()) as { clientId?: string }
+    const id = body?.clientId?.trim()
+    return id ? id : null
+  } catch {
+    return null
+  }
+}
+
+/** `POST` على `/api/auth/google` — يستبدل بيانات اعتماد جوجل برمز الجلسة نفسه. */
+export async function apiGoogleLogin(
+  lang: Lang,
+  credential: string,
+): Promise<AuthResponse> {
+  return postJson<AuthResponse>('/google', lang, { credential, lang })
+}
+
 export async function apiMe(
   lang: Lang,
   token: string,
