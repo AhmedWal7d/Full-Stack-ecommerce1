@@ -38,6 +38,10 @@ public class AppUser {
 	@Column(name = "USER_AUTHORITY", nullable = true, length = 32)
 	private String authority;
 
+	/** Google account subject ({@code sub}) once the account is linked to "Sign in with Google". */
+	@Column(name = "GOOGLE_SUB", nullable = true, length = 255)
+	private String googleSub;
+
 	public Long getId() {
 		return id;
 	}
@@ -90,6 +94,14 @@ public class AppUser {
 		this.authority = authority;
 	}
 
+	public String getGoogleSub() {
+		return googleSub;
+	}
+
+	public void setGoogleSub(String googleSub) {
+		this.googleSub = googleSub;
+	}
+
 	@PostLoad
 	void trimOraclePadding() {
 		if (email != null) {
@@ -109,6 +121,9 @@ public class AppUser {
 		}
 		if (authority != null) {
 			authority = authority.trim();
+		}
+		if (googleSub != null) {
+			googleSub = googleSub.trim();
 		}
 	}
 }
