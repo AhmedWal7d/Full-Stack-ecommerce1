@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AuthApiError } from '../api/authApi'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { tAuth } from '../i18n/authUi'
@@ -10,7 +11,7 @@ import { pathWithLang } from '../routing/langLink'
 
 export function LoginPage() {
   const { lang } = useLang()
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const t = tAuth(lang)
@@ -28,6 +29,24 @@ export function LoginPage() {
     setBusy(true)
     try {
       await login(email.trim(), password)
+      toast.success(msg(lang).common.signedIn)
+      navigate(safeFrom ? pathWithLang(safeFrom, lang) : pathWithLang('/', lang), {
+        replace: true,
+      })
+    } catch (err) {
+      const errMsg =
+        err instanceof AuthApiError ? err.message : msg(lang).common.signInFailed
+      toast.error(errMsg)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+
+  const onGoogleCredential = async (credential: string) => {
+    setBusy(true)
+    try {
+      await loginWithGoogle(credential)
       toast.success(msg(lang).common.signedIn)
       navigate(safeFrom ? pathWithLang(safeFrom, lang) : pathWithLang('/', lang), {
         replace: true,
@@ -86,6 +105,11 @@ export function LoginPage() {
                   {busy ? t.loading : t.submitLogin}
                 </button>
               </form>
+              <GoogleSignInButton
+                lang={lang}
+                disabled={busy}
+                onCredential={onGoogleCredential}
+              />
               <div className="d-flex flex-column gap-2 small">
                 <Link to={pathWithLang('/forgot-password', lang)}>{t.linkForgot}</Link>
                 <Link to={pathWithLang('/register', lang)}>{t.linkRegister}</Link>
