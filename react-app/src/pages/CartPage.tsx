@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { CartApiError } from '../api/cartApi'
-import { apiCreatePaymentIntent } from '../api/checkoutApi'
+import { apiCreatePaymobCheckout } from '../api/checkoutApi'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useLang } from '../context/LangContext'
@@ -84,8 +84,8 @@ export function CartPage() {
     if (!token) return
     setCheckoutBusy(true)
     try {
-      const res = await apiCreatePaymentIntent(lang, token)
-      window.location.assign(res.hostedCheckoutUrl)
+      const res = await apiCreatePaymobCheckout(lang, token)
+      window.location.assign(res.checkoutUrl)
     } catch (e) {
       const m = e instanceof CartApiError ? e.message : tc.payError
       toast.error(m)
@@ -237,7 +237,7 @@ export function CartPage() {
                 disabled={checkoutBusy || !token}
                 onClick={() => void onCheckout()}
               >
-                {checkoutBusy ? tc.payOpening : tc.payWithStripe}
+                {checkoutBusy ? tc.payOpening : tc.payWithCard}
               </button>
             </div>
           </div>

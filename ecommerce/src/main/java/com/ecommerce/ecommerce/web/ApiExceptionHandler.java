@@ -32,6 +32,7 @@ import com.ecommerce.ecommerce.cart.EmptyCartCheckoutException;
 import com.ecommerce.ecommerce.catalog.CategoryNotFoundException;
 import com.ecommerce.ecommerce.catalog.DuplicateSkuException;
 import com.ecommerce.ecommerce.catalog.ProductNotFoundException;
+import com.ecommerce.ecommerce.checkout.PaymentGatewayException;
 import com.ecommerce.ecommerce.checkout.StripeNotConfiguredException;
 import com.ecommerce.ecommerce.web.dto.ApiErrorResponse;
 import com.stripe.exception.StripeException;
@@ -204,6 +205,18 @@ public class ApiExceptionHandler {
 						Messages.STRIPE_NOT_CONFIGURED,
 						request,
 						null));
+	}
+
+	@ExceptionHandler(PaymentGatewayException.class)
+	public ResponseEntity<ApiErrorResponse> handlePaymentGateway(PaymentGatewayException ex, HttpServletRequest request) {
+		String detail = ex.getMessage();
+		return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+				.body(ApiErrorResponse.of(
+						HttpStatus.BAD_GATEWAY.value(),
+						"payment_gateway_error",
+						Messages.PAYMOB_ERROR,
+						request,
+						detail != null ? List.of(detail) : null));
 	}
 
 	@ExceptionHandler(DataAccessException.class)

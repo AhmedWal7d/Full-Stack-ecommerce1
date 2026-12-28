@@ -67,6 +67,9 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
             .requestMatchers(HttpMethod.POST, "/api/web/contact").permitAll()
 
+            // Paymob calls this server-to-server; the HMAC on the body is what authenticates it.
+            .requestMatchers(HttpMethod.POST, "/api/web/checkout/paymob/webhook").permitAll()
+
             .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
 
             .requestMatchers(HttpMethod.GET,

@@ -52,6 +52,9 @@ public final class Messages {
 			"الدفع غير مهيأ: اضبط stripe.secret-key وstripe.publishable-key",
 			"Payments not configured: set stripe.secret-key and stripe.publishable-key");
 	public static final String STRIPE_ERROR = Bilingual.of("فشل الاتصال بمزود الدفع", "Payment provider request failed");
+	public static final String PAYMOB_ERROR = Bilingual.of(
+			"تعذر إتمام العملية مع بوابة الدفع Paymob. جرّب تاني، ولو المشكلة فضلت كلّمنا.",
+			"The Paymob payment gateway could not complete this request. Try again, or contact us if it keeps failing.");
 
 	public static final String FORGOT_GENERIC = Bilingual.of(
 			"إذا كان هناك حساب بهذا البريد، تم إصدار تعليمات إعادة التعيين.",

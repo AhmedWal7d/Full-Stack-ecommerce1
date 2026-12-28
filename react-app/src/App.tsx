@@ -19,6 +19,8 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { AccountPage } from './pages/AccountPage'
 import { CategoryPage } from './pages/CategoryPage'
 import { CartPage } from './pages/CartPage'
+import { CheckoutResultPage } from './pages/CheckoutResultPage'
+import { PaymobSandboxPage } from './pages/PaymobSandboxPage'
 import { WishlistPage } from './pages/WishlistPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
@@ -131,6 +133,22 @@ function App() {
                     element={
                       <RequireAuth>
                         <CartPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="checkout/result"
+                    element={
+                      <RequireAuth>
+                        <CheckoutResultPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="checkout/paymob-sandbox"
+                    element={
+                      <RequireAuth>
+                        <PaymobSandboxPage />
                       </RequireAuth>
                     }
                   />
