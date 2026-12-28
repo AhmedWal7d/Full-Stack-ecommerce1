@@ -284,6 +284,24 @@
   font-size: 0.8rem;
   color: var(--dk-muted);
   padding-inline-start: 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1200px) and (max-width: 1320px) {
+  .dk-navrow__inner {
+    gap: 0.1rem;
+  }
+
+  .dk-navlink {
+    padding-inline: 0.5rem;
+    font-size: 0.86rem;
+  }
+
+  .dk-nav__meta {
+    gap: 0.25rem;
+    font-size: 0.75rem;
+  }
 }
 
 .dk-cat-menu {
