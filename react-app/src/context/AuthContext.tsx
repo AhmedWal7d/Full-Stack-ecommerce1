@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { useLang } from './LangContext'
 import {
+  apiGoogleLogin,
   apiLogin,
   apiMe,
   apiRegister,
@@ -28,6 +29,8 @@ type AuthContextValue = {
   /** حساب مسؤول (لوحة التحكم) */
   isAdmin: boolean
   login: (email: string, password: string) => Promise<{ isAdmin: boolean }>
+  /** تسجيل الدخول بحساب جوجل: يستبدل بيانات جوجل برمز الجلسة */
+  loginWithGoogle: (credential: string) => Promise<{ isAdmin: boolean }>
   register: (payload: Omit<RegisterPayload, 'lang'>) => Promise<void>
   logout: () => void
   refreshProfile: () => Promise<void>
@@ -123,6 +126,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [lang, persistToken],
   )
 
+  const loginWithGoogle = useCallback(
+    async (credential: string) => {
+      const res = await apiGoogleLogin(lang, credential)
+      persistToken(res.token)
+      let authority = resolveAuthorityFromPayload(res)
+      setProfile({
+        status: res.status,
+        message: res.message,
+        email: res.email,
+        fullName: res.fullName,
+        phone: '',
+        authority,
+      })
+      try {
+        const me = await apiMe(lang, res.token)
+        authority = resolveAuthorityFromPayload({
+          email: me.email ?? res.email,
+          authority: me.authority ?? res.authority,
+        })
+        setProfile({
+          ...me,
+          authority,
+        })
+      } catch {
+        /* keep minimal profile from Google sign-in */
+      }
+      return { isAdmin: authority === 'ROLE_ADMIN' }
+    },
+    [lang, persistToken],
+  )
+
   const register = useCallback(
     async (payload: Omit<RegisterPayload, 'lang'>) => {
       const res = await apiRegister(lang, { ...payload, lang })
@@ -166,11 +200,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: !!token,
       isAdmin,
       login,
+      loginWithGoogle,
       register,
       logout,
       refreshProfile,
     }),
-    [token, profile, loading, isAdmin, login, register, logout, refreshProfile],
+    [
+      token,
+      profile,
+      loading,
+      isAdmin,
+      login,
+      loginWithGoogle,
+      register,
+      logout,
+      refreshProfile,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
