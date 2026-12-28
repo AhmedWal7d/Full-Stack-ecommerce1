@@ -1,5 +1,7 @@
 package com.ecommerce.ecommerce.web;
 
+import java.util.Map;
+
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -49,6 +51,16 @@ public class PaymobCheckoutController {
 			@AuthenticationPrincipal UserDetails principal,
 			@PathVariable("reference") String reference) {
 		return paymobPaymentService.getStatus(principal.getUsername(), reference);
+	}
+
+	/** Called by the return page: verifies Paymob's signature and settles the order. */
+	@PostMapping("/return/{reference}")
+	public PaymentOrderStatusResponse confirmReturn(
+			@AuthenticationPrincipal UserDetails principal,
+			@PathVariable("reference") String reference,
+			@RequestBody(required = false) Map<String, String> params) {
+		Map<String, String> safe = params != null ? params : Map.of();
+		return paymobPaymentService.confirmReturn(principal.getUsername(), reference, safe);
 	}
 
 	/** Sandbox-only: completes an order when the gateway keys are not configured yet. */

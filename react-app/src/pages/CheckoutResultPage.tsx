@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { apiGetPaymentOrder } from '../api/checkoutApi'
+import { apiConfirmPaymobReturn, apiGetPaymentOrder } from '../api/checkoutApi'
 import { CartApiError } from '../api/cartApi'
 import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
@@ -26,6 +26,20 @@ export function CheckoutResultPage() {
     if (!token || !reference) return
     let cancelled = false
     let timer: number | undefined
+    const verifyOnce = async () => {
+      const hmac = params.get('hmac')
+      const txId = params.get('id')
+      if (!hmac || !txId) return
+      const payload: Record<string, string> = {}
+      params.forEach((value, key) => {
+        payload[key] = value
+      })
+      try {
+        await apiConfirmPaymobReturn(lang, token, reference, payload)
+      } catch {
+        // التوقيع مش سليم أو الطلب مش بتاعه — نسيب الحالة زي ما هي، السيرفر هو المرجع
+      }
+    }
     const load = async () => {
       try {
         const res = await apiGetPaymentOrder(lang, token, reference)
@@ -41,12 +55,12 @@ export function CheckoutResultPage() {
         setError(e instanceof CartApiError ? e.message : t.error)
       }
     }
-    void load()
+    void verifyOnce().then(() => load())
     return () => {
       cancelled = true
       if (timer) window.clearTimeout(timer)
     }
-  }, [lang, token, reference, t.error])
+  }, [lang, token, reference, t.error, params])
 
   const locale = msg(lang).common.numberLocale
   const amount = order ? (order.amountCents / 100).toLocaleString(locale) : ''

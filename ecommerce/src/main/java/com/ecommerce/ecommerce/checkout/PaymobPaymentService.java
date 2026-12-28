@@ -71,6 +71,13 @@ public class PaymobPaymentService {
 			"is_voided", "order.id", "owner", "pending", "source_data.pan", "source_data.sub_type",
 			"source_data.type", "success");
 
+	/** Field order Paymob documents for the redirect (response) callback HMAC. */
+	private static final List<String> RESPONSE_HMAC_FIELDS = List.of(
+			"amount_cents", "created_at", "currency", "error_occured", "has_parent_transaction", "id",
+			"integration_id", "is_3d_secure", "is_auth", "is_capture", "is_refunded", "is_standalone_payment",
+			"is_voided", "order_id", "owner", "pending", "source_data.pan", "source_data.sub_type",
+			"source_data.type", "success");
+
 	private final CartService cartService;
 	private final CartRepository cartRepository;
 	private final CartItemRepository cartItemRepository;
@@ -187,6 +194,49 @@ public class PaymobPaymentService {
 		}
 		boolean paid = "paid".equalsIgnoreCase(trim(simulatedResult));
 		applyResult(order, paid, 0L, paid ? "sandbox-simulation" : "sandbox-declined");
+		return toStatus(order);
+	}
+
+	/**
+	 * Confirms the payment from the page Paymob redirects the customer to. The redirect
+	 * itself is only a hint: nothing is marked paid unless the signature Paymob computed
+	 * over the redirect parameters verifies, the Paymob order id matches ours and the
+	 * amount matches the order. This covers a webhook that is delayed or lost.
+	 */
+	@Transactional
+	public PaymentOrderStatusResponse confirmReturn(String userEmail, String reference, Map<String, String> params) {
+		PaymentOrder order = loadOwnedOrder(userEmail, reference);
+		if (order.getStatus() == PaymentOrderStatus.PAID) {
+			return toStatus(order);
+		}
+		if (hmacSecret.isEmpty()) {
+			throw new PaymentGatewayException("The gateway signature cannot be verified because PAYMOB_HMAC_SECRET is not configured");
+		}
+		String received = trim(params.get("hmac"));
+		StringBuilder payload = new StringBuilder();
+		for (String field : RESPONSE_HMAC_FIELDS) {
+			payload.append(trim(params.get(field)));
+		}
+		String expected;
+		try {
+			expected = hmacSha512(payload.toString());
+		}
+		catch (Exception ex) {
+			throw new PaymentGatewayException("Could not verify the gateway signature", ex);
+		}
+		if (received.isEmpty() || !constantTimeEquals(expected, received)) {
+			throw new PaymentGatewayException("The gateway signature did not verify");
+		}
+		long gatewayOrderId = parseLong(trim(params.get("order_id")));
+		if (order.getPaymobOrderId() != null && gatewayOrderId != order.getPaymobOrderId()) {
+			throw new PaymentGatewayException("The gateway order does not match this order");
+		}
+		long amountCents = parseLong(trim(params.get("amount_cents")));
+		if (amountCents > 0 && amountCents != order.getAmountCents()) {
+			throw new PaymentGatewayException("The paid amount does not match this order");
+		}
+		boolean success = "true".equalsIgnoreCase(trim(params.get("success")));
+		applyResult(order, success, parseLong(trim(params.get("id"))), "redirect-return");
 		return toStatus(order);
 	}
 
@@ -360,10 +410,23 @@ public class PaymobPaymentService {
 		for (String field : HMAC_FIELDS) {
 			payload.append(hmacValue(obj, field));
 		}
+		return hmacSha512(payload.toString());
+	}
+
+	private String hmacSha512(String payload) throws Exception {
 		Mac mac = Mac.getInstance("HmacSHA512");
 		mac.init(new SecretKeySpec(hmacSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA512"));
-		byte[] digest = mac.doFinal(payload.toString().getBytes(StandardCharsets.UTF_8));
+		byte[] digest = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
 		return HexFormat.of().formatHex(digest);
+	}
+
+	private static long parseLong(String value) {
+		try {
+			return Long.parseLong(value);
+		}
+		catch (NumberFormatException ex) {
+			return 0L;
+		}
 	}
 
 	private static String hmacValue(JsonNode obj, String field) {

@@ -161,3 +161,35 @@ export async function apiConfirmSandboxPayment(
     paidAt: (raw.paidAt as string | null) ?? null,
   }
 }
+
+/** يتحقق من توقيع Paymob في صفحة الرجوع ويثبّت حالة الطلب (بديل لو الـwebhook اتأخر). */
+export async function apiConfirmPaymobReturn(
+  lang: Lang,
+  token: string,
+  reference: string,
+  params: Record<string, string>,
+): Promise<PaymentOrderStatus> {
+  const res = await fetch(
+    withLang(`/api/web/checkout/paymob/return/${encodeURIComponent(reference)}`, lang),
+    {
+      method: 'POST',
+      headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    },
+  )
+  const body = await parseBody(res)
+  if (!res.ok) {
+    throw new CartApiError(getErrorMessage(body), res.status, body)
+  }
+  const raw = body as Record<string, unknown>
+  return {
+    reference: String(raw.reference ?? reference),
+    status: (raw.status as PaymentOrderStatus['status']) ?? 'pending',
+    amountCents: Number(raw.amountCents ?? 0),
+    currency: String(raw.currency ?? 'EGP'),
+    itemsText: (raw.itemsText as string | null) ?? null,
+    mode: (raw.mode as string | null) ?? null,
+    createdAt: (raw.createdAt as string | null) ?? null,
+    paidAt: (raw.paidAt as string | null) ?? null,
+  }
+}
