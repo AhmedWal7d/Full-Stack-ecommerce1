@@ -45,7 +45,9 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
                 "/api/auth/register",
                 "/api/auth/login",
                 "/api/auth/forgot-password",
-                "/api/auth/reset-password"
+                "/api/auth/reset-password",
+                "/api/auth/google",
+                "/api/auth/google/config"
             ).permitAll()
 
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
